@@ -12,13 +12,15 @@ public class ScifiSeedingService(
     IHttpClientFactory httpClientFactory,
     SciFiRaceService raceService,
     SciFiSubraceService subraceService,
-    ScifiWeaponService weaponService) {
+    ScifiWeaponService weaponService,
+    ScifiSkillService skillService) {
     private const string DefaultTalentsUrl = "https://derpipose.github.io/JsonFiles/ScifiFiles/ScifiTalents.json";
     private const string DefaultClassesUrl = "https://derpipose.github.io/JsonFiles/ScifiFiles/ScifiClasses.json";
     private const string DefaultBackgroundsUrl = "https://derpipose.github.io/JsonFiles/ScifiFiles/ScifiBackgrounds.json";
     private const string DefaultRacesUrl = "http://derpipose.github.io/JsonFiles/ScifiFiles/ScifiRaces.json";
     private const string DefaultSubracesUrl = "http://derpipose.github.io/JsonFiles/ScifiFiles/ScifiSubRaces.json";
     private const string DefaultWeaponsUrl = "https://derpipose.github.io/JsonFiles/ScifiFiles/ScifiWeapons.json";
+    private const string DefaultSkillsUrl = "https://derpipose.github.io/JsonFiles/ScifiFiles/ScifiSkills.json";
 
     public async Task<(int created, int updated, int total)> SeedTalentsAsync(string? sourceUrl = null) {
         var url = sourceUrl ?? DefaultTalentsUrl;
@@ -184,7 +186,7 @@ public class ScifiSeedingService(
         return (created, updated, seedData.Count, skippedTalents);
     }
 
-    public async Task<(int created, int skipped, int total)> SeedRacesAsync(string? sourceUrl = null) {
+    public async Task<(int created, int updated, int total)> SeedRacesAsync(string? sourceUrl = null) {
         var url = sourceUrl ?? DefaultRacesUrl;
         var records = await FetchSeedDataAsync<List<ScifiRaceSeedRecord>>(url, "race");
 
@@ -193,7 +195,7 @@ public class ScifiSeedingService(
         }
 
         int created = 0;
-        int skipped = 0;
+        int updated = 0;
 
         foreach (var record in records) {
             var dto = MapRaceSeedRecordToCreateDto(record);
@@ -202,14 +204,18 @@ public class ScifiSeedingService(
                 await raceService.CreateSciFiRaceAsync(dto);
                 created++;
             } catch (ConflictException) {
-                skipped++;
+                var existing = await db.ScifiRaces.FirstAsync(r => r.Name == dto.Name);
+                await raceService.UpdateRace(existing.Id, new UpdateScifiRaceDto(
+                    dto.SubType, dto.Name, dto.Description, dto.IsStarterRace, dto.RaceStatsId,
+                    dto.RaceStats, dto.Speed, dto.AdventuringAgeStart, dto.AgeMax));
+                updated++;
             }
         }
 
-        return (created, skipped, records.Count);
+        return (created, updated, records.Count);
     }
 
-    public async Task<(int created, int skipped, int total)> SeedSubracesAsync(string? sourceUrl = null) {
+    public async Task<(int created, int updated, int total)> SeedSubracesAsync(string? sourceUrl = null) {
         var url = sourceUrl ?? DefaultSubracesUrl;
         var records = await FetchSeedDataAsync<List<ScifiSubraceSeedRecord>>(url, "subrace");
 
@@ -218,7 +224,7 @@ public class ScifiSeedingService(
         }
 
         int created = 0;
-        int skipped = 0;
+        int updated = 0;
 
         foreach (var record in records) {
             var race = await db.ScifiRaces.FirstOrDefaultAsync(r => r.Name == record.Race);
@@ -233,11 +239,69 @@ public class ScifiSeedingService(
                 await subraceService.CreateScifiSubraceAsync(race.Id, dto);
                 created++;
             } catch (ConflictException) {
-                skipped++;
+                var existing = await db.ScifiSubraces.FirstAsync(
+                    s => s.ScifiRaceId == race.Id && s.SubRaceName == dto.SubRaceName);
+                await subraceService.UpdateSubrace(existing.Id, new UpdateScifiSubraceDto(
+                    dto.SubRaceName, dto.Description, dto.RaceStatsId, dto.RaceStats));
+                updated++;
             }
         }
 
-        return (created, skipped, records.Count);
+        return (created, updated, records.Count);
+    }
+
+    public async Task<(int created, int updated, int total)> SeedSkillsAsync(string? sourceUrl = null) {
+        var url = sourceUrl ?? DefaultSkillsUrl;
+        var records = await FetchSeedDataAsync<List<ScifiSkillSeedRecord>>(url, "skill");
+
+        if (records is null || records.Count == 0) {
+            throw new InvalidOperationException("No skill data found at source.");
+        }
+
+        int created = 0;
+        int updated = 0;
+
+        foreach (var record in records) {
+
+            var statGovernor = ParseEnum<StatType>(record.Primary, record.Name, "Primary");
+
+            var skillType = ParseEnum<SkillType>(record.SkillType, record.Name, "SkillType");
+            var firstKind = skillType == SkillType.Specialization ? SkillKind.Specialization : SkillKind.Practical;
+
+            // Skill 1 is always existant
+            var skillDto = new ScifiSkillDto(
+                Name: record.Name,
+                StatGovernor: statGovernor,
+                SkillType: skillType,
+                SkillKind: firstKind
+            );
+
+            if (await skillService.UpsertScifiSkillAsync(skillDto)) {
+                created++;
+            } else {
+                updated++;
+            }
+
+            if (skillType == SkillType.General) {
+                // General skills only have two skills, practical and secondary.
+                // This gets the secondary skill and adds it to the database as well.
+                var secondaryStatGovernor = ParseEnum<StatType>(record.Secondary, record.Name, "Secondary");
+                skillDto = new ScifiSkillDto(
+                    Name: record.Name,
+                    StatGovernor: secondaryStatGovernor,
+                    SkillType: skillType,
+                    SkillKind: SkillKind.Secondary
+                );
+
+                if (await skillService.UpsertScifiSkillAsync(skillDto)) {
+                    created++;
+                } else {
+                    updated++;
+                }
+            }
+        }
+
+        return (created, updated, created + updated);
     }
 
     private async Task<T?> FetchSeedDataAsync<T>(string url, string kind) where T : class {
@@ -381,7 +445,7 @@ public class ScifiSeedingService(
 
     // Add this method after SeedSubracesAsync in ScifiSeedingService
 
-    public async Task<(int created, int skipped, int total)> SeedWeaponsAsync(string? sourceUrl = null) {
+    public async Task<(int created, int updated, int total)> SeedWeaponsAsync(string? sourceUrl = null) {
         var url = sourceUrl ?? DefaultWeaponsUrl;
         var records = await FetchSeedDataAsync<List<ScifiWeaponSeedRecord>>(url, "weapon");
 
@@ -390,21 +454,35 @@ public class ScifiSeedingService(
         }
 
         int created = 0;
-        int skipped = 0;
+        int updated = 0;
 
         foreach (var record in records) {
             var dto = MapWeaponSeedRecordToCreateDto(record);
 
-            try {
+            var existing = await db.ScifiWeapons.FirstOrDefaultAsync(w => w.Name == dto.Name);
+            if (existing is null) {
                 await weaponService.CreateScifiWeaponAsync(dto);
                 created++;
-            } catch (InvalidOperationException) {
-                // Weapon already exists
-                skipped++;
+            } else {
+                await weaponService.UpdateScifiWeaponAsync(existing.Id, new UpdateScifiWeaponDto {
+                    Name = dto.Name,
+                    DamageFormula = dto.DamageFormula,
+                    AmmoType = dto.AmmoType,
+                    DamageType = dto.DamageType,
+                    EnergyType = dto.EnergyType,
+                    RateOfFire = dto.RateOfFire,
+                    AmmoCapacity = dto.AmmoCapacity,
+                    CriticalRange = dto.CriticalRange,
+                    CriticalMultiplier = dto.CriticalMultiplier,
+                    ReloadTimeInActions = dto.ReloadTimeInActions,
+                    RangeCategory = dto.RangeCategory,
+                    CriticalFailRange = dto.CriticalFailRange
+                });
+                updated++;
             }
         }
 
-        return (created, skipped, records.Count);
+        return (created, updated, records.Count);
     }
 
     private static CreateScifiWeaponDto MapWeaponSeedRecordToCreateDto(ScifiWeaponSeedRecord record) {
@@ -495,6 +573,17 @@ public class ScifiSeedingService(
         [property: System.Text.Json.Serialization.JsonPropertyName("Class Talent 1")] string? ClassTalent1,
         [property: System.Text.Json.Serialization.JsonPropertyName("Class Talent 2")] string? ClassTalent2,
         [property: System.Text.Json.Serialization.JsonPropertyName("Class Talent 3")] string? ClassTalent3);
+    
+    private static T ParseEnum<T>(string? value, string skillName, string field) where T : struct, Enum {
+        var trimmed = value?.Trim();
+
+        //
+        if (Enum.TryParse<T>(trimmed, ignoreCase: true, out var result) && Enum.IsDefined(result)) {
+            return result;
+        }
+
+        throw new InvalidOperationException($"Invalid {field} '{value}' for skill '{skillName}'.");
+    }
 
     public class ScifiRaceSeedRecord {
         public string SubType { get; set; } = string.Empty;
@@ -544,5 +633,12 @@ public class ScifiSeedingService(
         public string AmmoType { get; set; } = string.Empty;
         public int Capacity { get; set; }
         public string SpecialTraits { get; set; } = string.Empty;
+    }
+
+    public class ScifiSkillSeedRecord {
+        public string Name { get; set; } = string.Empty;
+        public string SkillType { get; set; } = string.Empty;
+        public string Primary { get; set; } = string.Empty;
+        public string Secondary { get; set; } = string.Empty;
     }
 }

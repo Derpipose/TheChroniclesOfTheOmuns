@@ -54,6 +54,7 @@ builder.Services.AddScoped<SciFiRaceService>();
 builder.Services.AddScoped<SciFiSubraceService>();
 builder.Services.AddScoped<ScifiSeedingService>();
 builder.Services.AddScoped<ScifiTalentService>();
+builder.Services.AddScoped<ScifiSkillService>();
 builder.Services.AddScoped<ScifiWeaponService>();
 builder.Services.AddScoped<ScifiWeaponInstanceService>();
 

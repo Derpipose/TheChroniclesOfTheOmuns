@@ -19,6 +19,16 @@ public class ScifiSeedingController(ScifiSeedingService seedingService) : Contro
         }
     }
 
+    [HttpPost("skills")]
+    public async Task<IActionResult> SeedSkills([FromQuery] string? sourceUrl) {
+        try {
+            var (created, updated, total) = await seedingService.SeedSkillsAsync(sourceUrl);
+            return Ok(new { created, updated, total });
+        } catch (InvalidOperationException ex) {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPost("classes")]
     public async Task<IActionResult> SeedClasses([FromQuery] string? sourceUrl) {
         try {
@@ -42,8 +52,8 @@ public class ScifiSeedingController(ScifiSeedingService seedingService) : Contro
     [HttpPost("races")]
     public async Task<IActionResult> SeedRaces([FromQuery] string? sourceUrl) {
         try {
-            var (created, skipped, total) = await seedingService.SeedRacesAsync(sourceUrl);
-            return Ok(new { created, skipped, total });
+            var (created, updated, total) = await seedingService.SeedRacesAsync(sourceUrl);
+            return Ok(new { created, updated, total });
         } catch (InvalidOperationException ex) {
             return BadRequest(new { message = ex.Message });
         }
@@ -52,8 +62,8 @@ public class ScifiSeedingController(ScifiSeedingService seedingService) : Contro
     [HttpPost("subraces")]
     public async Task<IActionResult> SeedSubraces([FromQuery] string? sourceUrl) {
         try {
-            var (created, skipped, total) = await seedingService.SeedSubracesAsync(sourceUrl);
-            return Ok(new { created, skipped, total });
+            var (created, updated, total) = await seedingService.SeedSubracesAsync(sourceUrl);
+            return Ok(new { created, updated, total });
         } catch (InvalidOperationException ex) {
             return BadRequest(new { message = ex.Message });
         }
@@ -62,8 +72,8 @@ public class ScifiSeedingController(ScifiSeedingService seedingService) : Contro
     [HttpPost("weapons")]
     public async Task<IActionResult> SeedWeapons([FromQuery] string? sourceUrl) {
         try {
-            var (created, skipped, total) = await seedingService.SeedWeaponsAsync(sourceUrl);
-            return Ok(new { created, skipped, total });
+            var (created, updated, total) = await seedingService.SeedWeaponsAsync(sourceUrl);
+            return Ok(new { created, updated, total });
         } catch (InvalidOperationException ex) {
             return BadRequest(new { message = ex.Message });
         }

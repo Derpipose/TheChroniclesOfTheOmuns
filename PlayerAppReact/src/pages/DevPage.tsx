@@ -10,6 +10,7 @@ export default function DevPage() {
     status,
     messages,
     seedTalents,
+    seedSkills,
     seedClasses,
     seedBackgrounds,
     seedRaces,
@@ -18,12 +19,13 @@ export default function DevPage() {
   } = useDevSeeding()
 
   const seeds = [
-    { label: '1. Seed Talents', table: 'talents', onClick: seedTalents },
-    { label: '2. Seed Classes', table: 'classes', onClick: seedClasses },
-    { label: '3. Seed Backgrounds', table: 'backgrounds', onClick: seedBackgrounds },
-    { label: '4. Seed Races', table: 'races', onClick: seedRaces },
-    { label: '5. Seed Subraces', table: 'subraces', onClick: seedSubraces },
-    { label: '6. Seed Weapons', table: 'weapons', onClick: seedWeapons },
+    { label: '1. Seed Skills', table: 'skills', onClick: seedSkills },
+    { label: '2. Seed Talents', table: 'talents', onClick: seedTalents },
+    { label: '3. Seed Classes', table: 'classes', onClick: seedClasses },
+    { label: '4. Seed Backgrounds', table: 'backgrounds', onClick: seedBackgrounds },
+    { label: '5. Seed Races', table: 'races', onClick: seedRaces },
+    { label: '6. Seed Subraces', table: 'subraces', onClick: seedSubraces },
+    { label: '7. Seed Weapons', table: 'weapons', onClick: seedWeapons },
   ] as const
 
   return (
