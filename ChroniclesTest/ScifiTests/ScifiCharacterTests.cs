@@ -96,7 +96,7 @@ public class ScifiCharacterTests {
     }
 
 
-    // Tests that will showcase the new scifi race assignments after having the race modifiers added in. 
+    // Tests that will showcase the new scifi race assignments after having the race modifiers added in.
     [Fact]
     public void SetScifiRace_AppliesFixedModifiers() {
         Character character = new Character(1, "TestCharacter");
@@ -307,8 +307,8 @@ public class ScifiCharacterTests {
         ScifiCharacter scifiCharacter = new ScifiCharacter(character.Id);
         scifiCharacter.SimulatePersist(1);
         scifiCharacter.SimulateSetCharacter(character);
-        
-        
+
+
         ScifiClass scifiClass = new ScifiClass("TestClass", DiceType.D10, "Test");
         scifiClass.SimulatePersist(1);
         CharacterStats stats = new CharacterStats(character.Id);
@@ -340,8 +340,8 @@ public class ScifiCharacterTests {
         ScifiCharacter scifiCharacter = new ScifiCharacter(character.Id);
         scifiCharacter.SimulatePersist(1);
         scifiCharacter.SimulateSetCharacter(character);
-        
-        
+
+
         ScifiClass scifiClass = new ScifiClass("TestClass", DiceType.D10, "Test");
         scifiClass.SimulatePersist(1);
         CharacterStats stats = new CharacterStats(character.Id);
@@ -481,5 +481,44 @@ public class ScifiCharacterTests {
         CharacterStats stats = new CharacterStats(1);
 
         Assert.Equal(10, scifiCharacter.GetArmorClass(stats));
+    }
+
+
+    [Fact]
+    public void TestMaxHealthFunctionWorksWithNoModifiers() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        Assert.Equal(50, scifiCharacter.GetMaxHealth());
+    }
+
+    [Fact]
+    public void TestMaxHealthFunctionWorksWithMaxHealthModifier() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.MaxHealth, 10, ModifierSource.Race));
+
+        Assert.Equal(60, scifiCharacter.GetMaxHealth());
+    }
+
+    [Fact]
+    public void TestMaxHealthFunctionDoesNotChangeWithConModifier() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.Constitution, 10, ModifierSource.Race));
+
+        Assert.Equal(50, scifiCharacter.GetMaxHealth());
     }
 }

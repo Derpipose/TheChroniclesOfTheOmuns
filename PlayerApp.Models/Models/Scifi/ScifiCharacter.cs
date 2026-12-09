@@ -5,15 +5,17 @@ using PlayerApp.Models.Enums;
 namespace PlayerApp.Models;
 
 public class ScifiCharacter {
-    
+
     public int Id { get; private set; } = 0;
     public int CharacterId { get; private set; } = 0;
-    public Character? Character { get; private set; } 
-    public int? ScifiRaceId { get; private set; } 
+    public Character? Character { get; private set; }
+    public int? ScifiRaceId { get; private set; }
     public int? ScifiSubraceId { get; private set; }
     public int? ScifiClassId { get; private set; }
     public int? ScifiBackgroundId { get; private set; }
-    
+
+
+
     public ICollection<ScifiCharacterModifier> Modifiers { get; set; } = [];
     private readonly List<ScifiCharacterSkill> _skills = [];
     public IReadOnlyList<ScifiCharacterSkill> Skills => _skills;
@@ -132,11 +134,11 @@ public class ScifiCharacter {
         if (Character is null)
             throw new InvalidOperationException(
                 "ScifiCharacter must have an associated Character before talents can be added.");
-        
+
         if (Character.IsActive && (sourceType == TalentSource.Background || sourceType == TalentSource.Class))
             throw new InvalidOperationException(
                 "Cannot add these talents for an active character.");
-        
+
         if (talent.Id == 0)
             throw new InvalidOperationException(
                 "ScifiTalent must be persisted before being assigned to a ScifiCharacter.");
@@ -144,7 +146,7 @@ public class ScifiCharacter {
         if (Id == 0)
             throw new InvalidOperationException(
                 "ScifiCharacter must be persisted before a ScifiTalent can be assigned to it.");
-        
+
         if (_talents.Any(t => t.ScifiTalentId == talent.Id ))
             throw new InvalidOperationException(
                 "ScifiCharacter cannot have the same ScifiTalent assigned more than once.");
@@ -158,16 +160,16 @@ public class ScifiCharacter {
 
         if (Character.IsActive)
             return;
-        
+
         if (scifiClass == null) {
             Character.SetBaseHealth(0);
             Character.SetCurrentHealth(0);
             return;
         }
 
-        if (stats == null) 
+        if (stats == null)
             return;
-        
+
         int hitDiceMax = scifiClass.HitDice.Sides();
         var modifiers = GetAllModifiers();
         int constitution = stats.GetStat(StatType.Constitution, modifiers);
@@ -177,6 +179,16 @@ public class ScifiCharacter {
 
         Character.SetBaseHealth(health);
         Character.SetCurrentHealth(health);
+    }
+
+    public int GetMaxHealth() {
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before max health can be retrieved.");
+        int health = Character.BaseHealth;
+        foreach (var mod in Modifiers.Where(m => m.ModifierType == ModifierType.MaxHealth)) {
+            health += mod.Amount;
+        }
+        return health;
     }
 
     public int GetArmorClass(CharacterStats stats) {
@@ -212,7 +224,7 @@ public class ScifiCharacter {
     }
 
     public void ClearTalentsBySource(TalentSource sourceType) {
-        
+
         if(Character is null)
             throw new InvalidOperationException(
                 "ScifiCharacter must have an associated Character before talents can be cleared.");
