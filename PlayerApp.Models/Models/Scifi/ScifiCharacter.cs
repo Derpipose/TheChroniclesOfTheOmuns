@@ -154,7 +154,7 @@ public class ScifiCharacter {
     }
 
 
-    public void UpdateHealth(CharacterStats stats, ScifiClass? scifiClass) {
+    public void UpdateBaseHealth(CharacterStats stats, ScifiClass? scifiClass) {
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be set.");
 

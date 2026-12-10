@@ -321,7 +321,7 @@ public class ScifiCharacterTests {
 
         scifiCharacter.SetScifiRace(scifiRace, []);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
 
         int expectedConstitution = 10 ; // base 10 + racial bonus
         int expectedConMod = (expectedConstitution - 10) / 2; //
@@ -354,7 +354,7 @@ public class ScifiCharacterTests {
 
         scifiCharacter.SetScifiRace(scifiRace, []);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
 
         int expectedConstitution = 10 + 4; // base 10 + racial bonus
         int expectedConMod = (expectedConstitution - 10) / 2; //

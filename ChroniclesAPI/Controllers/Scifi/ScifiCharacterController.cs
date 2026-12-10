@@ -203,7 +203,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
         if (!db.CharacterStats.Local.Contains(stats))
             db.CharacterStats.Add(stats);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
         await db.SaveChangesAsync();
 
         if (request.ScifiClassId is not null && request.ScifiBackgroundId is not null) {
@@ -212,7 +212,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 scifiCharacter.AddTalent(pickedTalent, TalentSource.Background);
             await db.SaveChangesAsync();
         }
-        
+
 
 
         return Ok(new ScifiCharacterResponseDto(
@@ -317,7 +317,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 return BadRequest(new { message = "ScifiBackground not found." });
             scifiCharacter.SetScifiBackground(background.Id);
         }
-        
+
         if(request.ScifiClassId is not null || request.ScifiBackgroundId is not null) {
             db.ChangeTracker.DetectChanges(); // Ensure EF Core is aware of the changes before syncing talents
             await scifiTalentService.SyncTalentsAsync(scifiCharacter);
@@ -334,7 +334,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
             if(talent is null) {
                 return BadRequest(new { message = "Background talent pick is not valid for the current class and background." });
             }
-            
+
             var currentPick = scifiCharacter.Talents.FirstOrDefault(t => t.SourceType == TalentSource.Background);
 
             if (currentPick?.ScifiTalentId != talent.Id) {
@@ -346,7 +346,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
 
         var classForHealth = scifiClassCleared ? null : scifiClass ?? scifiCharacter.ScifiClass;
 
-        scifiCharacter.UpdateHealth(stats, classForHealth);
+        scifiCharacter.UpdateBaseHealth(stats, classForHealth);
 
         await db.SaveChangesAsync();
 
