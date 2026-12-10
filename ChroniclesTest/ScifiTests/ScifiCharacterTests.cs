@@ -504,7 +504,7 @@ public class ScifiCharacterTests {
         ScifiCharacter scifiCharacter = new(character.Id);
         scifiCharacter.SimulateSetCharacter(character);
         scifiCharacter.SimulatePersist(1);
-        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.MaxHealth, 10, ModifierSource.Race));
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.Health, 10, ModifierSource.Race));
 
         Assert.Equal(60, scifiCharacter.GetMaxHealth());
     }

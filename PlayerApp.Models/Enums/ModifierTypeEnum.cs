@@ -11,7 +11,6 @@ public enum ModifierType {
     Health = 7,
     Unassigned = 8,
     DamageResist = 9,
-    MaxHealth = 10,
 }
 
 public enum ModifierSource {

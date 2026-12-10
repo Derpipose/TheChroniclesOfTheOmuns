@@ -183,9 +183,10 @@ public class ScifiCharacter {
 
     public int GetMaxHealth() {
         if (Character is null)
-            throw new InvalidOperationException("ScifiCharacter must have an associated Character before max health can be retrieved.");
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be retrieved.");
         int health = Character.BaseHealth;
-        foreach (var mod in Modifiers.Where(m => m.ModifierType == ModifierType.MaxHealth)) {
+        var modifiers = GetAllModifiers();
+        foreach (var mod in modifiers.Where(m => m.ModifierType == ModifierType.Health)) {
             health += mod.Amount;
         }
         return health;
