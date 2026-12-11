@@ -10,7 +10,7 @@ public enum ModifierType {
     ArmorClass = 6,
     Health = 7,
     Unassigned = 8,
-    DamageResist = 9
+    DamageResist = 9,
 }
 
 public enum ModifierSource {
