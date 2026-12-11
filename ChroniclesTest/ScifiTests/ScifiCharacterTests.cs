@@ -497,7 +497,7 @@ public class ScifiCharacterTests {
     }
 
     [Fact]
-    public void TestMaxHealthFunctionWorksWithMaxHealthModifier() {
+    public void TestMaxHealthFunctionWorksWithHealthModifier() {
         Character character = new(1, "TestCharacter");
         character.SetBaseHealth(50);
         character.SimulatePersist(1);
