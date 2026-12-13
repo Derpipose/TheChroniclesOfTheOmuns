@@ -1,8 +1,8 @@
 # @baseUrl = http://derpserver.flyingfox-gourami.ts.net:5400
-@baseUrl = http://localhost:5237
-@token = derp 
-@characterId = 2
+@baseUrl = http://localhost:5400
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZW1haWwiOiJiYXJsb3dqb3NodWEwNzlAZ21haWwuY29tIiwianRpIjoiYjRhZjBiYjgtOGMwNi00ODUwLTlmYzgtMjZjNTI1MDVjMDc3IiwiZXhwIjoxNzk3MjA2NDk2LCJpc3MiOiJDaHJvbmljbGVzT2ZUaGVPbXVucyIsImF1ZCI6IkNocm9uaWNsZXNPZlRoZU9tdW5zVXNlcnMifQ.CUbcxe3svpCOD3-Fg7EgA9-hhRqeX7Y7nd6MDpQRYtA
 
+@characterId = 1
 ### Get all characters (with stats)
 GET {{baseUrl}}/api/character
 Authorization: Bearer {{token}}
@@ -24,7 +24,7 @@ Authorization: Bearer {{token}}
 ###
 
 ### Get character details by id (no stats)
-GET {{baseUrl}}/api/character/1/details
+GET {{baseUrl}}/api/character/2/details
 Authorization: Bearer {{token}}
 
 ###
@@ -47,8 +47,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "Derpsi",
-    "level": 2,
+
     "isActive": false
 }
 

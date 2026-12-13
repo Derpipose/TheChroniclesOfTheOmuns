@@ -1,6 +1,6 @@
-@baseUrl = http://localhost:5237
-@token = your-jwt-token-here
-@characterId = 1
+@baseUrl = http://localhost:5400
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZW1haWwiOiJqYWxhcGVub2pvc2hAZ21haWwuY29tIiwianRpIjoiZjUxMTllYzQtZDAyNS00YmFmLWEyY2UtOWIyYzQ2NzI1OTg4IiwiZXhwIjoxNzk3MjA1NjIxLCJpc3MiOiJDaHJvbmljbGVzT2ZUaGVPbXVucyIsImF1ZCI6IkNocm9uaWNsZXNPZlRoZU9tdW5zVXNlcnMifQ.-3UXqFoTDlgK941v_t9WBvnETZ7SAZSxMkQM1_-eE_A
+@characterId = 2
 @scifiCharacterId = 1
 
 ### Get all scifi characters
