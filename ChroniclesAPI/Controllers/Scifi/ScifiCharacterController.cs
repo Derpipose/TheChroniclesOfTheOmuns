@@ -232,6 +232,43 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
             ));
     }
 
+    [HttpPost("{scifiCharacterId:int}/health")]
+    public async Task<IActionResult> UpdateHealth(int scifiCharacterId, [FromBody] UpdateHealthDto request) {
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Character)
+            .Include(sc => sc.ScifiClass)
+            .Include(sc => sc.ScifiRace)
+            .Include(sc => sc.ScifiSubrace)
+            .Include(sc => sc.ScifiBackground)
+            .Include(sc => sc.Modifiers)
+            .Include(sc => sc.Talents)
+            .FirstOrDefaultAsync(sc => sc.Id == scifiCharacterId && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {scifiCharacterId} was not found." });
+
+        scifiCharacter.UpdateHealth(request.Amount, request.DamageType);
+        await db.SaveChangesAsync();
+
+        return Ok(new { message = $"ScifiCharacter {scifiCharacterId} health updated to {scifiCharacter.Character?.CurrentHealth}." });
+    }
+
+    [HttpPost("{scifiCharacterId:int}/health/fullheal")]
+    public async Task<IActionResult> FullHeal(int scifiCharacterId) {
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Character)
+            .Include(sc => sc.ScifiClass)
+            .FirstOrDefaultAsync(sc => sc.Id == scifiCharacterId && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {scifiCharacterId} was not found." });
+
+        scifiCharacter.FullHeal();
+        await db.SaveChangesAsync();
+
+        return Ok(new { message = $"ScifiCharacter {scifiCharacterId} fully healed to {scifiCharacter.Character?.CurrentHealth}." });
+    }
+
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateScifiCharacterDto request) {
         var scifiCharacter = await db.ScifiCharacters
@@ -387,4 +424,5 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
     public record UpdateScifiCharacterDto(int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatPickDto>? StatPicks = null, int? BackgroundTalentId = null);
     public record ScifiCharacterResponseDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatModifierResponseDto> StatBonuses, int? BackgroundTalentId);
     public record ScifiCharacterSummaryDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId);
+    public record UpdateHealthDto(int Amount, DamageType? DamageType);
 }

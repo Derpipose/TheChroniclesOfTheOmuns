@@ -181,6 +181,36 @@ public class ScifiCharacter {
         Character.SetCurrentHealth(health);
     }
 
+    public void UpdateHealth(int amount, DamageType? type = null)
+    {
+
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
+        if (Character.IsActive == false)
+            throw new InvalidOperationException("Cannot update health for an inactive character.");
+        int effectiveDamage = amount;
+        if ((type == DamageType.Kinetic || type == DamageType.Melee) && amount < 0){
+            int damageResist = Character.GetDamageResist(GetAllModifiers());
+            effectiveDamage = Math.Min(0, amount + damageResist);
+        }
+
+        int newHealth = Math.Max(0, Character.CurrentHealth + effectiveDamage);
+        int maxHealth = GetMaxHealth();
+        if (newHealth > maxHealth)
+            newHealth = maxHealth;
+        Character.SetCurrentHealth(newHealth);
+    }
+
+    public void FullHeal() {
+
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
+        if (Character.IsActive == false)
+            throw new InvalidOperationException("Cannot update health for an inactive character.");
+        int maxHealth = GetMaxHealth();
+        Character.SetCurrentHealth(maxHealth);
+    }
+
     public int GetMaxHealth() {
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be retrieved.");

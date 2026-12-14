@@ -1,6 +1,5 @@
-@baseUrl = http://localhost:5237
-@token = your-jwt-token-here
-@characterId = 1
+@baseUrl = http://localhost:5400
+@token = 
 @scifiCharacterId = 1
 
 ### Get all scifi characters

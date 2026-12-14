@@ -1,33 +1,33 @@
-@token = 
+@token =
 
 ### Register a new player
-POST http://localhost:5237/api/player/register
+POST http://localhost:5400/api/player/register
 Content-Type: application/json
 
 {
-    "displayName": "Stormgate",
-    "email": "jalapenojosh@gmail.com"
+    "displayName": "NotStormgate",
+    "email": "barlowjoshua079@gmail.com"
 }
 
 ###
 
 ### Request OTP (after registration)
-POST http://localhost:5237/auth/request
+POST http://localhost:5400/auth/request
 Content-Type: application/json
 
 {
-    "email": "jalapenojosh@gmail.com"
+    "email": "barlowjoshua079@gmail.com"
 }
 
 ###
 
 ### Verify OTP (replace 123456 with the code from your email)
-POST http://localhost:5237/auth/verify
+POST http://localhost:5400/auth/verify
 Content-Type: application/json
 
 {
-    "email": "jalapenojosh@gmail.com",
-    "otp": "202577"
+    "email": "barlowjoshua079@gmail.com",
+    "otp": "142096"
 }
 
 ###
