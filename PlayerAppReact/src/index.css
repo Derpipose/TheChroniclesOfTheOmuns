@@ -305,7 +305,7 @@ button.panel-card-toggle { @apply cursor-pointer; }
 
 /* Progress bar: set the fill width inline */
 .progress {
-  @apply h-2 overflow-hidden rounded-full;
+  @apply h-1.5 overflow-hidden rounded-full;
   background-color: var(--color-primary-30);
 }
 
