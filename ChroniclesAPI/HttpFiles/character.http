@@ -1,6 +1,6 @@
 # @baseUrl = http://derpserver.flyingfox-gourami.ts.net:5400
 @baseUrl = http://localhost:5400
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZW1haWwiOiJiYXJsb3dqb3NodWEwNzlAZ21haWwuY29tIiwianRpIjoiYjRhZjBiYjgtOGMwNi00ODUwLTlmYzgtMjZjNTI1MDVjMDc3IiwiZXhwIjoxNzk3MjA2NDk2LCJpc3MiOiJDaHJvbmljbGVzT2ZUaGVPbXVucyIsImF1ZCI6IkNocm9uaWNsZXNPZlRoZU9tdW5zVXNlcnMifQ.CUbcxe3svpCOD3-Fg7EgA9-hhRqeX7Y7nd6MDpQRYtA
+@token = 
 
 @characterId = 1
 ### Get all characters (with stats)
