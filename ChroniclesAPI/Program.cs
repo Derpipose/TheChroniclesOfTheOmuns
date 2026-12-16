@@ -50,6 +50,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PlayerContext>();
+
+
+builder.Services.AddScoped<ScifiCharacterService>();
 builder.Services.AddScoped<SciFiRaceService>();
 builder.Services.AddScoped<SciFiSubraceService>();
 builder.Services.AddScoped<ScifiSeedingService>();

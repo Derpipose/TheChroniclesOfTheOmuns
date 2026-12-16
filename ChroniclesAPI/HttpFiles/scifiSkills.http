@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:5237
+@token = your-jwt-token-here
+@scifiCharacterId = 1
+
+### Get all skills
+GET {{baseUrl}}/api/scifi/scifiskill
+Authorization: Bearer {{token}}
+
+###
+
+### Get the skills for a scifi character (includes skill totals and points)
+GET {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/skills
+Authorization: Bearer {{token}}

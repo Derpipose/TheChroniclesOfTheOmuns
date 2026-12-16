@@ -270,6 +270,7 @@ public class ScifiSeedingService(
 
             // Skill 1 is always existant
             var skillDto = new ScifiSkillDto(
+                Id: 0, // ID is not used for upsert, so we can set it to 0
                 Name: record.Name,
                 StatGovernor: statGovernor,
                 SkillType: skillType,
@@ -287,6 +288,7 @@ public class ScifiSeedingService(
                 // This gets the secondary skill and adds it to the database as well.
                 var secondaryStatGovernor = ParseEnum<StatType>(record.Secondary, record.Name, "Secondary");
                 skillDto = new ScifiSkillDto(
+                    Id: 0, // ID is not used for upsert, so we can set it to 0
                     Name: record.Name,
                     StatGovernor: secondaryStatGovernor,
                     SkillType: skillType,

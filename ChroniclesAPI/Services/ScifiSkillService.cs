@@ -20,7 +20,7 @@ public class ScifiSkillService(AppDbContext db) {
         }
         var skill = new ScifiSkill (
             name: skillDto.Name,
-            Governor: skillDto.StatGovernor,
+            governor: skillDto.StatGovernor,
             skillType: skillDto.SkillType,
             skillKind: skillDto.SkillKind
         );
@@ -36,7 +36,7 @@ public class ScifiSkillService(AppDbContext db) {
         if (skill == null) {
             skill = new ScifiSkill(
                 name: skillDto.Name,
-                Governor: skillDto.StatGovernor,
+                governor: skillDto.StatGovernor,
                 skillType: skillDto.SkillType,
                 skillKind: skillDto.SkillKind
             );
@@ -45,7 +45,7 @@ public class ScifiSkillService(AppDbContext db) {
         } else {
             skill.Update(
                 name: skillDto.Name,
-                Governor: skillDto.StatGovernor,
+                governor: skillDto.StatGovernor,
                 skillType: skillDto.SkillType,
                 skillKind: skillDto.SkillKind
             );
@@ -54,8 +54,17 @@ public class ScifiSkillService(AppDbContext db) {
         await db.SaveChangesAsync();
         return returnValue;
     }
+
+    public async Task<List<ScifiSkillDto>> GetAllScifiSkillsAsync() {
+        return await db.ScifiSkills
+            .OrderBy(s => s.Name)
+            .ThenBy(s => s.SkillKind) //This orders by alphabetical order not enum order
+            .Select(s => new ScifiSkillDto(s.Id, s.Name, s.SkillType, s.SkillKind, s.StatGovernor))
+            .ToListAsync();
+    }
 }
 
 
 
-public record ScifiSkillDto(string Name, SkillType SkillType, SkillKind SkillKind, StatType StatGovernor);
+
+public record ScifiSkillDto(int Id, string Name, SkillType SkillType, SkillKind SkillKind, StatType StatGovernor);

@@ -35,6 +35,8 @@ public class ScifiCharacter {
     protected ScifiCharacter() {
         // EF Core needs this to materialize entities
     }
+
+// Setters
     public void SetScifiRace(ScifiRace scifiRace, List<(StatType stat, int modifier)> modifiers, ScifiSubrace? scifiSubrace = null, CharacterStats? stats = null) {
         ClearScifiRace();
         if (scifiRace.Id == 0)
@@ -118,6 +120,8 @@ public class ScifiCharacter {
         if (scifiClassId == 0)
             throw new InvalidOperationException(
                 "ScifiClass must be persisted before being assigned to a ScifiCharacter.");
+
+
         ScifiClassId = scifiClassId;
     }
 
@@ -125,6 +129,8 @@ public class ScifiCharacter {
         if (scifiBackgroundId == 0)
             throw new InvalidOperationException(
                 "ScifiBackground must be persisted before being assigned to a ScifiCharacter.");
+
+
         ScifiBackgroundId = scifiBackgroundId;
     }
 
@@ -148,10 +154,14 @@ public class ScifiCharacter {
         if (_talents.Any(t => t.ScifiTalentId == talent.Id ))
             throw new InvalidOperationException(
                 "ScifiCharacter cannot have the same ScifiTalent assigned more than once.");
+
+
         _talents.Add(new ScifiCharacterTalent(Id, talent.Id, sourceType));
     }
 
 
+
+// Updaters
     public void UpdateHealth(CharacterStats stats, ScifiClass? scifiClass) {
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be set.");
@@ -179,6 +189,9 @@ public class ScifiCharacter {
         Character.SetCurrentHealth(health);
     }
 
+
+
+// Getters
     public int GetArmorClass(CharacterStats stats) {
         var modifiers = GetAllModifiers();
 
@@ -192,6 +205,23 @@ public class ScifiCharacter {
         return Modifiers.Cast<ICharacterModifier>();
     }
 
+    public int GetSkillPoints(int scifiSkillId) {
+        var sum = _skills.Where(s => s.ScifiSkillId == scifiSkillId).Sum(s => s.SkillAmount);
+        return sum;
+    }
+
+    public int GetSkillTotal(ScifiSkill skill, CharacterStats stats) {
+
+        var points = GetSkillPoints(skill.Id);
+
+        var modifiers = GetAllModifiers();
+        int statValue = stats.GetStatModifier(skill.StatGovernor, modifiers);
+        return points + statValue;
+    }
+
+
+
+// Removers
     public void ClearScifiRace() {
         ScifiRaceId = null;
         ScifiSubraceId = null;

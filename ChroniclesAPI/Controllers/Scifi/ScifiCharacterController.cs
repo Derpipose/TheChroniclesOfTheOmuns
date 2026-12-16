@@ -12,7 +12,7 @@ namespace ChroniclesAPI.Controllers;
 [ApiController]
 [Route("api/scifi/[controller]")]
 [Authorize]
-public class ScifiCharacterController(AppDbContext db, PlayerContext playerContext, ScifiTalentService scifiTalentService) : ControllerBase {
+public class ScifiCharacterController(AppDbContext db, PlayerContext playerContext, ScifiTalentService scifiTalentService, ScifiCharacterService scifiCharacterService) : ControllerBase {
 
     [HttpGet]
     public async Task<IActionResult> GetAll() {
@@ -86,6 +86,18 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
             return NotFound(new { message = $"ScifiCharacter for Character {characterId} was not found." });
 
         return Ok(scifiCharacter);
+    }
+
+    [HttpGet("{id}/skills")]
+    public async Task<IActionResult> GetSkills(int id) {
+        var scifiCharacter = await db.ScifiCharacters
+            .FirstOrDefaultAsync(sc => sc.Id == id && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {id} was not found." });
+
+        var skills = await scifiCharacterService.GetAllScifiSkillsForCharacterAsync(scifiCharacter.CharacterId);
+        return Ok(skills);
     }
 
     [HttpPost]
