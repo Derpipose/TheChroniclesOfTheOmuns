@@ -57,8 +57,8 @@ public class ScifiSkillService(AppDbContext db) {
 
     public async Task<List<ScifiSkillDto>> GetAllScifiSkillsAsync() {
         return await db.ScifiSkills
-            .OrderBy(s => s.Name)
-            .ThenBy(s => s.SkillKind) //This orders by alphabetical order not enum order
+            .OrderBy(s => s.SkillKind) //This orders by alphabetical order not enum order
+            .ThenBy(s => s.Name)
             .Select(s => new ScifiSkillDto(s.Id, s.Name, s.SkillType, s.SkillKind, s.StatGovernor))
             .ToListAsync();
     }

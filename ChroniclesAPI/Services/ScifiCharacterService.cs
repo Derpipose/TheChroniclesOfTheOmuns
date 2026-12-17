@@ -27,8 +27,8 @@ public class ScifiCharacterService(AppDbContext db)
         }
 
         var skills = await db.ScifiSkills
-                            .OrderBy(s => s.Name)
-                            .ThenBy(s => s.SkillKind)
+                            .OrderBy(s => s.SkillKind)
+                            .ThenBy(s => s.Name)
                             .ToListAsync();
 
         if (skills.Count == 0)
