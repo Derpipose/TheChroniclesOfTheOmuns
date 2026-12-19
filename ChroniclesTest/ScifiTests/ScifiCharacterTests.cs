@@ -96,7 +96,7 @@ public class ScifiCharacterTests {
     }
 
 
-    // Tests that will showcase the new scifi race assignments after having the race modifiers added in. 
+    // Tests that will showcase the new scifi race assignments after having the race modifiers added in.
     [Fact]
     public void SetScifiRace_AppliesFixedModifiers() {
         Character character = new Character(1, "TestCharacter");
@@ -307,8 +307,8 @@ public class ScifiCharacterTests {
         ScifiCharacter scifiCharacter = new ScifiCharacter(character.Id);
         scifiCharacter.SimulatePersist(1);
         scifiCharacter.SimulateSetCharacter(character);
-        
-        
+
+
         ScifiClass scifiClass = new ScifiClass("TestClass", DiceType.D10, "Test");
         scifiClass.SimulatePersist(1);
         CharacterStats stats = new CharacterStats(character.Id);
@@ -321,7 +321,7 @@ public class ScifiCharacterTests {
 
         scifiCharacter.SetScifiRace(scifiRace, []);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
 
         int expectedConstitution = 10 ; // base 10 + racial bonus
         int expectedConMod = (expectedConstitution - 10) / 2; //
@@ -340,8 +340,8 @@ public class ScifiCharacterTests {
         ScifiCharacter scifiCharacter = new ScifiCharacter(character.Id);
         scifiCharacter.SimulatePersist(1);
         scifiCharacter.SimulateSetCharacter(character);
-        
-        
+
+
         ScifiClass scifiClass = new ScifiClass("TestClass", DiceType.D10, "Test");
         scifiClass.SimulatePersist(1);
         CharacterStats stats = new CharacterStats(character.Id);
@@ -354,7 +354,7 @@ public class ScifiCharacterTests {
 
         scifiCharacter.SetScifiRace(scifiRace, []);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
 
         int expectedConstitution = 10 + 4; // base 10 + racial bonus
         int expectedConMod = (expectedConstitution - 10) / 2; //
@@ -482,4 +482,232 @@ public class ScifiCharacterTests {
 
         Assert.Equal(10, scifiCharacter.GetArmorClass(stats));
     }
+
+
+    [Fact]
+    public void TestMaxHealthFunctionWorksWithNoModifiers() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        Assert.Equal(50, scifiCharacter.GetMaxHealth());
+    }
+
+    [Fact]
+    public void TestMaxHealthFunctionWorksWithHealthModifier() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.Health, 10, ModifierSource.Race));
+
+        Assert.Equal(60, scifiCharacter.GetMaxHealth());
+    }
+
+    [Fact]
+    public void TestMaxHealthFunctionDoesNotChangeWithConModifier() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SimulatePersist(1);
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.Constitution, 10, ModifierSource.Race));
+
+        Assert.Equal(50, scifiCharacter.GetMaxHealth());
+    }
+
+    [Fact]
+    public void UpdateHealthByMinus10Kineticand3DamageResistDropsHealth7() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 3, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(-10, DamageType.Kinetic);
+        Assert.Equal(43, character.CurrentHealth);
+    }
+
+
+    [Fact]
+    public void UpdateHealthByMinus2Kineticand5DamageResistDropsHealth0() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 5, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(-2, DamageType.Kinetic);
+        Assert.Equal(50, character.CurrentHealth);
+    }
+
+    [Fact]
+    public void UpdateHealthByMinus10Meleeand3DamageResistDropsHealth7() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 3, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(-10, DamageType.Melee);
+        Assert.Equal(43, character.CurrentHealth);
+    }
+
+    [Fact]
+    public void UpdateHealthByMinus10Energyand3DamageResistDropsHealth10() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 3, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(-10, DamageType.Energy);
+        Assert.Equal(40, character.CurrentHealth);
+    }
+
+    [Fact]
+    public void UpdateHealthByMinus10Nulland3DamageResistDropsHealth10() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 3, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(-10);
+        Assert.Equal(40, character.CurrentHealth);
+    }
+
+
+    [Fact]
+    public void UpdateHealthByMoreThanCurrentHealthMakesHealth0() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(50);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        scifiCharacter.UpdateHealth(-70);
+        Assert.Equal(0, character.CurrentHealth);
+    }
+
+
+    [Fact]
+    public void UpdateHealthByPlus10Kineticand3DamageResistIncreasesHealth10() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(40);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+        scifiCharacter.Modifiers.Add(new ScifiCharacterModifier(scifiCharacter.Id, ModifierType.DamageResist, 5, ModifierSource.Race));
+
+        scifiCharacter.UpdateHealth(10, DamageType.Kinetic);
+        Assert.Equal(50, character.CurrentHealth);
+    }
+
+
+    [Fact]
+    public void UpdateHealthByMoreThanMaxHealthCapsAtMax() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(40);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        scifiCharacter.UpdateHealth(100, DamageType.Kinetic);
+        Assert.Equal(scifiCharacter.GetMaxHealth(), character.CurrentHealth);
+    }
+
+    [Fact]
+    public void UpdateHealthBy0LeavesHealthUnchanged() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(40);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        scifiCharacter.UpdateHealth(0, DamageType.Kinetic);
+        Assert.Equal(40, character.CurrentHealth);
+    }
+
+    [Fact]
+    public void UpdateHealthByMinus5dropsHealthBy5() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(40);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        scifiCharacter.UpdateHealth(-5, DamageType.Kinetic);
+        Assert.Equal(35, character.CurrentHealth);
+    }
+
+    [Fact]
+    public void FullHealHealsCharactertoFullHealth() {
+        Character character = new(1, "TestCharacter");
+        character.SetBaseHealth(50);
+        character.SetCurrentHealth(1);
+        character.SetActive();
+        character.SimulatePersist(1);
+
+        ScifiCharacter scifiCharacter = new(character.Id);
+        scifiCharacter.SimulateSetCharacter(character);
+        scifiCharacter.SimulatePersist(1);
+
+        scifiCharacter.FullHeal();
+        Assert.Equal(50, character.CurrentHealth);
+    }
+
+
+
 }

@@ -5,16 +5,20 @@ using PlayerApp.Models.Enums;
 namespace PlayerApp.Models;
 
 public class ScifiCharacter {
-    
+
     public int Id { get; private set; } = 0;
     public int CharacterId { get; private set; } = 0;
-    public Character? Character { get; private set; } 
-    public int? ScifiRaceId { get; private set; } 
+    public Character? Character { get; private set; }
+    public int? ScifiRaceId { get; private set; }
     public int? ScifiSubraceId { get; private set; }
     public int? ScifiClassId { get; private set; }
     public int? ScifiBackgroundId { get; private set; }
-    
+
+
+
     public ICollection<ScifiCharacterModifier> Modifiers { get; set; } = [];
+    private readonly List<ScifiCharacterSkill> _skills = [];
+    public IReadOnlyList<ScifiCharacterSkill> Skills => _skills;
     private readonly List<ScifiCharacterTalent> _talents = [];
     public IReadOnlyList<ScifiCharacterTalent> Talents => _talents;
 
@@ -126,15 +130,15 @@ public class ScifiCharacter {
         ScifiBackgroundId = scifiBackgroundId;
     }
 
-    public void AddTalent(ScifiTalent talent, TalentSourceEnum sourceType) {
+    public void AddTalent(ScifiTalent talent, TalentSource sourceType) {
         if (Character is null)
             throw new InvalidOperationException(
                 "ScifiCharacter must have an associated Character before talents can be added.");
-        
-        if (Character.IsActive && (sourceType == TalentSourceEnum.Background || sourceType == TalentSourceEnum.Class))
+
+        if (Character.IsActive && (sourceType == TalentSource.Background || sourceType == TalentSource.Class))
             throw new InvalidOperationException(
                 "Cannot add these talents for an active character.");
-        
+
         if (talent.Id == 0)
             throw new InvalidOperationException(
                 "ScifiTalent must be persisted before being assigned to a ScifiCharacter.");
@@ -142,7 +146,7 @@ public class ScifiCharacter {
         if (Id == 0)
             throw new InvalidOperationException(
                 "ScifiCharacter must be persisted before a ScifiTalent can be assigned to it.");
-        
+
         if (_talents.Any(t => t.ScifiTalentId == talent.Id ))
             throw new InvalidOperationException(
                 "ScifiCharacter cannot have the same ScifiTalent assigned more than once.");
@@ -150,22 +154,22 @@ public class ScifiCharacter {
     }
 
 
-    public void UpdateHealth(CharacterStats stats, ScifiClass? scifiClass) {
+    public void UpdateBaseHealth(CharacterStats stats, ScifiClass? scifiClass) {
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be set.");
 
         if (Character.IsActive)
             return;
-        
+
         if (scifiClass == null) {
             Character.SetBaseHealth(0);
             Character.SetCurrentHealth(0);
             return;
         }
 
-        if (stats == null) 
+        if (stats == null)
             return;
-        
+
         int hitDiceMax = scifiClass.HitDice.Sides();
         var modifiers = GetAllModifiers();
         int constitution = stats.GetStat(StatType.Constitution, modifiers);
@@ -175,6 +179,47 @@ public class ScifiCharacter {
 
         Character.SetBaseHealth(health);
         Character.SetCurrentHealth(health);
+    }
+
+    public void UpdateHealth(int amount, DamageType? type = null)
+    {
+
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
+        if (Character.IsActive == false)
+            throw new InvalidOperationException("Cannot update health for an inactive character.");
+        int effectiveDamage = amount;
+        if ((type == DamageType.Kinetic || type == DamageType.Melee) && amount < 0){
+            int damageResist = Character.GetDamageResist(GetAllModifiers());
+            effectiveDamage = Math.Min(0, amount + damageResist);
+        }
+
+        int newHealth = Math.Max(0, Character.CurrentHealth + effectiveDamage);
+        int maxHealth = GetMaxHealth();
+        if (newHealth > maxHealth)
+            newHealth = maxHealth;
+        Character.SetCurrentHealth(newHealth);
+    }
+
+    public void FullHeal() {
+
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
+        if (Character.IsActive == false)
+            throw new InvalidOperationException("Cannot update health for an inactive character.");
+        int maxHealth = GetMaxHealth();
+        Character.SetCurrentHealth(maxHealth);
+    }
+
+    public int GetMaxHealth() {
+        if (Character is null)
+            throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be retrieved.");
+        int health = Character.BaseHealth;
+        var modifiers = GetAllModifiers();
+        foreach (var mod in modifiers.Where(m => m.ModifierType == ModifierType.Health)) {
+            health += mod.Amount;
+        }
+        return health;
     }
 
     public int GetArmorClass(CharacterStats stats) {
@@ -209,13 +254,13 @@ public class ScifiCharacter {
         ScifiBackgroundId = null;
     }
 
-    public void ClearTalentsBySource(TalentSourceEnum sourceType) {
-        
+    public void ClearTalentsBySource(TalentSource sourceType) {
+
         if(Character is null)
             throw new InvalidOperationException(
                 "ScifiCharacter must have an associated Character before talents can be cleared.");
-        if(Character.IsActive && (sourceType == TalentSourceEnum.Background || sourceType == TalentSourceEnum.Class
-                                    || sourceType == TalentSourceEnum.LevelUp ))
+        if(Character.IsActive && (sourceType == TalentSource.Background || sourceType == TalentSource.Class
+                                    || sourceType == TalentSource.LevelUp ))
             throw new InvalidOperationException(
                 "Cannot remove these talents for an active character.");
         _talents.RemoveAll(t => t.SourceType == sourceType);

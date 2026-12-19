@@ -133,7 +133,7 @@ public class ModifierTypeTests {
                 Amount = -2
             }
         };
-    
+
         Assert.Equal(8, character.GetStat(Modifiers,ModifierType.Intelligence, 10));
     }
 
@@ -180,6 +180,7 @@ public class ModifierTypeTests {
         Assert.Equal(40, character.GetMaxHealth(Modifiers));
         Assert.Equal(12, character.GetStat(Modifiers,ModifierType.Strength, 10));
     }
+
 }
 
 

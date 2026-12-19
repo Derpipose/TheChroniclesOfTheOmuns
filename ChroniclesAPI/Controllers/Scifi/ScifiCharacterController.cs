@@ -49,7 +49,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                     .Select(m => new StatModifierResponseDto(m.ModifierType, m.Amount, m.Source))
                     .ToList(),
                 sc.Talents
-                    .Where(t => t.SourceType == TalentSourceEnum.Background)
+                    .Where(t => t.SourceType == TalentSource.Background)
                     .Select(t => (int?)t.ScifiTalentId)
                     .FirstOrDefault()
             )).FirstOrDefaultAsync();
@@ -77,7 +77,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                     .Select(m => new StatModifierResponseDto(m.ModifierType, m.Amount, m.Source))
                     .ToList(),
                 sc.Talents
-                    .Where(t => t.SourceType == TalentSourceEnum.Background)
+                    .Where(t => t.SourceType == TalentSource.Background)
                     .Select(t => (int?)t.ScifiTalentId)
                     .FirstOrDefault()
                 )).FirstOrDefaultAsync();
@@ -203,16 +203,16 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
         if (!db.CharacterStats.Local.Contains(stats))
             db.CharacterStats.Add(stats);
 
-        scifiCharacter.UpdateHealth(stats, scifiClass);
+        scifiCharacter.UpdateBaseHealth(stats, scifiClass);
         await db.SaveChangesAsync();
 
         if (request.ScifiClassId is not null && request.ScifiBackgroundId is not null) {
             await scifiTalentService.SyncTalentsAsync(scifiCharacter);
             if (pickedTalent is not null)
-                scifiCharacter.AddTalent(pickedTalent, TalentSourceEnum.Background);
+                scifiCharacter.AddTalent(pickedTalent, TalentSource.Background);
             await db.SaveChangesAsync();
         }
-        
+
 
 
         return Ok(new ScifiCharacterResponseDto(
@@ -227,9 +227,46 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 .Select(m => new StatModifierResponseDto(m.ModifierType, m.Amount, m.Source))
                 .ToList(),
             scifiCharacter.Talents
-                .FirstOrDefault(t => t.SourceType == TalentSourceEnum.Background)
+                .FirstOrDefault(t => t.SourceType == TalentSource.Background)
                 ?.ScifiTalentId
             ));
+    }
+
+    [HttpPost("{scifiCharacterId:int}/health")]
+    public async Task<IActionResult> UpdateHealth(int scifiCharacterId, [FromBody] UpdateHealthDto request) {
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Character)
+            .Include(sc => sc.ScifiClass)
+            .Include(sc => sc.ScifiRace)
+            .Include(sc => sc.ScifiSubrace)
+            .Include(sc => sc.ScifiBackground)
+            .Include(sc => sc.Modifiers)
+            .Include(sc => sc.Talents)
+            .FirstOrDefaultAsync(sc => sc.Id == scifiCharacterId && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {scifiCharacterId} was not found." });
+
+        scifiCharacter.UpdateHealth(request.Amount, request.DamageType);
+        await db.SaveChangesAsync();
+
+        return Ok(new { message = $"ScifiCharacter {scifiCharacterId} health updated to {scifiCharacter.Character?.CurrentHealth}." });
+    }
+
+    [HttpPost("{scifiCharacterId:int}/health/fullheal")]
+    public async Task<IActionResult> FullHeal(int scifiCharacterId) {
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Character)
+            .Include(sc => sc.ScifiClass)
+            .FirstOrDefaultAsync(sc => sc.Id == scifiCharacterId && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {scifiCharacterId} was not found." });
+
+        scifiCharacter.FullHeal();
+        await db.SaveChangesAsync();
+
+        return Ok(new { message = $"ScifiCharacter {scifiCharacterId} fully healed to {scifiCharacter.Character?.CurrentHealth}." });
     }
 
     [HttpPatch("{id:int}")]
@@ -317,7 +354,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 return BadRequest(new { message = "ScifiBackground not found." });
             scifiCharacter.SetScifiBackground(background.Id);
         }
-        
+
         if(request.ScifiClassId is not null || request.ScifiBackgroundId is not null) {
             db.ChangeTracker.DetectChanges(); // Ensure EF Core is aware of the changes before syncing talents
             await scifiTalentService.SyncTalentsAsync(scifiCharacter);
@@ -334,19 +371,19 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
             if(talent is null) {
                 return BadRequest(new { message = "Background talent pick is not valid for the current class and background." });
             }
-            
-            var currentPick = scifiCharacter.Talents.FirstOrDefault(t => t.SourceType == TalentSourceEnum.Background);
+
+            var currentPick = scifiCharacter.Talents.FirstOrDefault(t => t.SourceType == TalentSource.Background);
 
             if (currentPick?.ScifiTalentId != talent.Id) {
                 // Remove the current background talent
-                scifiCharacter.ClearTalentsBySource(TalentSourceEnum.Background);
-                scifiCharacter.AddTalent(talent, TalentSourceEnum.Background);
+                scifiCharacter.ClearTalentsBySource(TalentSource.Background);
+                scifiCharacter.AddTalent(talent, TalentSource.Background);
             }
         }
 
         var classForHealth = scifiClassCleared ? null : scifiClass ?? scifiCharacter.ScifiClass;
 
-        scifiCharacter.UpdateHealth(stats, classForHealth);
+        scifiCharacter.UpdateBaseHealth(stats, classForHealth);
 
         await db.SaveChangesAsync();
 
@@ -362,7 +399,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 .Select(m => new StatModifierResponseDto(m.ModifierType, m.Amount, m.Source))
                 .ToList(),
             scifiCharacter.Talents
-                .FirstOrDefault(t => t.SourceType == TalentSourceEnum.Background)
+                .FirstOrDefault(t => t.SourceType == TalentSource.Background)
                 ?.ScifiTalentId
             ));
     }
@@ -387,4 +424,5 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
     public record UpdateScifiCharacterDto(int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatPickDto>? StatPicks = null, int? BackgroundTalentId = null);
     public record ScifiCharacterResponseDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatModifierResponseDto> StatBonuses, int? BackgroundTalentId);
     public record ScifiCharacterSummaryDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId);
+    public record UpdateHealthDto(int Amount, DamageType? DamageType);
 }
