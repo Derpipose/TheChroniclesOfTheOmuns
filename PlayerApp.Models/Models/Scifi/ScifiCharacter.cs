@@ -208,8 +208,10 @@ public class ScifiCharacter {
 
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
-        if (Character.IsActive == false)
-            throw new InvalidOperationException("Cannot update health for an inactive character.");
+        
+        // if (Character.IsActive == false)
+        //     throw new InvalidOperationException("Cannot update health for an inactive character.");
+        
         int maxHealth = GetMaxHealth();
         Character.SetCurrentHealth(maxHealth);
     }
