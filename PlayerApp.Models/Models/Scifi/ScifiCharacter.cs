@@ -158,8 +158,8 @@ public class ScifiCharacter {
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be set.");
 
-        if (Character.IsActive)
-            return;
+        // if (Character.IsActive)
+        //     return;
 
         if (scifiClass == null) {
             Character.SetBaseHealth(0);
