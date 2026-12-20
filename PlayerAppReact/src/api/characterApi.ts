@@ -1,4 +1,3 @@
-
 import { apiFetch } from '../auth/apiFetch'
 import type { Character } from '../types/character'
 
@@ -47,4 +46,34 @@ export async function updateCharacterNotes(id: number, notes: string) {
     body: JSON.stringify(notes),
   })
   if (!res.ok) throw new Error('Failed to update character notes')
+}
+
+export async function updateScifiCharacterHealth(
+  scifiCharacterId: number,
+  amount: number,
+  damageType?: 'Kinetic' | 'Melee' | 'Energy'
+) {
+  const body = amount < 0
+    ? { amount, damageType }
+    : { amount }
+
+  const res = await apiFetch(
+    `${BASE_URL}/api/scifi/scifiCharacter/${scifiCharacterId}/health`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }
+  )
+
+  if (!res.ok) throw new Error('Failed to update character health')
+}
+
+export async function fullHealScifiCharacter(scifiCharacterId: number) {
+  const res = await apiFetch(
+    `${BASE_URL}/api/scifi/scifiCharacter/${scifiCharacterId}/health/fullheal`,
+    { method: 'POST' }
+  )
+
+  if (!res.ok) throw new Error('Failed to fully heal character')
 }

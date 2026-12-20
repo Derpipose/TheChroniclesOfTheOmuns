@@ -41,7 +41,7 @@ public class ScifiCharacterHealthTests {
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         scifiCharacter.SetScifiClass(classA.Id);
-        scifiCharacter.UpdateHealth(stats, classA);
+        scifiCharacter.UpdateBaseHealth(stats, classA);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         // conMod for CON 14 = (14-10)/2 = 2; health = 14*2 + 8 (D8) + 2 = 38
@@ -82,7 +82,7 @@ public class ScifiCharacterHealthTests {
 
         // Change class to B, same as the controller's Update flow
         reloaded.SetScifiClass(classB.Id);
-        reloaded.UpdateHealth(reloadedStats, classB);
+        reloaded.UpdateBaseHealth(reloadedStats, classB);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         db.ChangeTracker.Clear();
@@ -109,7 +109,7 @@ public class ScifiCharacterHealthTests {
         db.ScifiCharacters.Add(scifiCharacter);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        scifiCharacter.UpdateHealth(stats, null);
+        scifiCharacter.UpdateBaseHealth(stats, null);
 
         Assert.Equal(0, character.BaseHealth);
     }

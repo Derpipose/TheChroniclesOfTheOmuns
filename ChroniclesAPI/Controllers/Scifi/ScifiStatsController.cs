@@ -46,7 +46,7 @@ public class ScifiStatsController(AppDbContext db, PlayerContext playerContext) 
             Charisma: characterStats.GetStat(StatType.Charisma, modifiers),
             ArmorClass: scifiCharacter.GetArmorClass(characterStats),
             DamageResist: character.GetDamageResist(modifiers),
-            MaxHealth: character.GetMaxHealth(modifiers),
+            MaxHealth: scifiCharacter.GetMaxHealth(),
             CurrentHealth: character.CurrentHealth
         );
 

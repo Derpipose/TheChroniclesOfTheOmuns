@@ -1,0 +1,81 @@
+@token = e
+@baseurl = http://localhost:5400
+
+
+
+POST {{baseurl}}/api/scifi/scificharacter/1/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10,
+    "damageType": 1
+}
+
+###
+
+POST {{baseurl}}/api/scifi/scificharacter/1/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10
+}
+
+###
+
+POST {{baseurl}}/api/scifi/scificharacter/1/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10,
+    "damageType": 0
+}
+
+###
+
+POST {{baseurl}}/api/scifi/scificharacter/1/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10,
+    "damageType": 2
+}
+
+###
+
+POST {{baseurl}}/api/scifi/scificharacter/1/health/fullheal
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+}
+
+
+###
+###DOES NOT EXIST
+POST {{baseurl}}/api/scifi/scificharacter/89797971/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10,
+    "damageType": 0,
+}
+
+
+###
+
+####Belongs to barlowjoshua, not jalapenojosh
+
+
+POST {{baseurl}}/api/scifi/scificharacter/3/health
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "amount": -10,
+    "damageType": 0
+}

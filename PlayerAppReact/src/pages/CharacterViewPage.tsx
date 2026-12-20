@@ -122,7 +122,9 @@ export default function CharacterViewPage() {
                 <div className="grid grid-cols-3 gap-6 items-start">
                     {/* Column 1: Vitals + Stats */}
                     <div className="flex flex-col gap-6">
-                        {adjustedStats && <VitalsCard adjustedStats={adjustedStats} />}
+                        {adjustedStats && scifiCharacter && (
+                            <VitalsCard adjustedStats={adjustedStats} scifiCharacterId={scifiCharacter.id} />
+                        )}
                         {adjustedStats && <AbilityScoresCard statEntries={statEntries} />}
                     </div>
 
