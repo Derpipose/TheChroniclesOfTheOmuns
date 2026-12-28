@@ -25,7 +25,7 @@ public class ScifiTalentPickEndpointTests {
     }
 
     private static ScifiCharacterController CreateCharacterController(AppDbContext db) =>
-        new(db, CreatePlayerContext(), new ScifiTalentService(db));
+        new(db, CreatePlayerContext(), new ScifiTalentService(db), new ScifiCharacterService(db));
 
     private static ScifiTalentController CreateTalentController(AppDbContext db) =>
         new(db, CreatePlayerContext(), new ScifiTalentService(db));

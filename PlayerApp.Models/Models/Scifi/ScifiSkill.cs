@@ -11,16 +11,16 @@ public class ScifiSkill {
     public SkillType SkillType { get; private set; }
     public SkillKind SkillKind { get; private set; }
 
-    public ScifiSkill(string name, StatType Governor, SkillType skillType, SkillKind skillKind) {
+    public ScifiSkill(string name, StatType governor, SkillType skillType, SkillKind skillKind) {
         Name = name;
-        StatGovernor = Governor;
+        StatGovernor = governor;
         SkillType = skillType;
         SkillKind = skillKind;
     }
 
-    public void Update(string name, StatType Governor, SkillType skillType, SkillKind skillKind) {
+    public void Update(string name, StatType governor, SkillType skillType, SkillKind skillKind) {
         Name = name;
-        StatGovernor = Governor;
+        StatGovernor = governor;
         SkillType = skillType;
         SkillKind = skillKind;
     }
@@ -63,6 +63,9 @@ public class ScifiCharacterSkill {
     }
 
     public void UpdateSkillAmount(int newAmount) {
+        if (newAmount == 0) {
+            throw new ArgumentOutOfRangeException(nameof(newAmount), "Skill amount cannot be 0. Drop the skill instead of setting it to 0.");
+        }
         SkillAmount = newAmount;
     }
 

@@ -11,7 +11,7 @@ public class SciFiSeedingServiceTests {
     public async Task SeedScifiRacesFromFileAsync_SeedsAllRaces_FromRealSeedFile() {
         await using var db = TestDb.Create();
         var raceService = new SciFiRaceService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, new SciFiSubraceService(db), new ScifiWeaponService(db));
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, new SciFiSubraceService(db), new ScifiWeaponService(db), new ScifiSkillService(db));
 
         await seedService.SeedRacesAsync();
         int expectedCount = 26;
@@ -26,8 +26,9 @@ public class SciFiSeedingServiceTests {
         var raceService = new SciFiRaceService(db);
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
+        var skillService = new ScifiSkillService(db);
         var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(),
-        raceService, subraceService, weaponService);
+        raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
 
@@ -46,7 +47,8 @@ public class SciFiSeedingServiceTests {
         var raceService = new SciFiRaceService(db);
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService);
+        var skillService = new ScifiSkillService(db);
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
         await seedService.SeedSubracesAsync();
@@ -63,7 +65,8 @@ public class SciFiSeedingServiceTests {
         var raceService = new SciFiRaceService(db);
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService);
+        var skillService = new ScifiSkillService(db);
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
         await seedService.SeedSubracesAsync();
@@ -92,7 +95,8 @@ public class SciFiSeedingServiceTests {
         var raceService = new SciFiRaceService(db);
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService);
+        var skillService = new ScifiSkillService(db);
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
         await seedService.SeedRacesAsync();
@@ -115,7 +119,8 @@ public class SciFiSeedingServiceTests {
         var raceService = new SciFiRaceService(db);
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService);
+        var skillService = new ScifiSkillService(db);
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
         await seedService.SeedSubracesAsync();
@@ -133,7 +138,8 @@ public class SciFiSeedingServiceTests {
         var subraceService = new SciFiSubraceService(db);
         var weaponService = new ScifiWeaponService(db);
         var raceService = new SciFiRaceService(db);
-        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService);
+        var skillService = new ScifiSkillService(db);
+        var seedService = new ScifiSeedingService(db, new TestHttpClientFactory(), raceService, subraceService, weaponService, skillService);
 
         await seedService.SeedRacesAsync();
 

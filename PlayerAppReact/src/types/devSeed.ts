@@ -2,6 +2,7 @@ export type SeedStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export interface SeedResult {
   talents: SeedStatus
+  skills: SeedStatus
   classes: SeedStatus
   backgrounds: SeedStatus
   races: SeedStatus

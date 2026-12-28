@@ -49,7 +49,7 @@ export function CharacterNotes({ characterId, notes, onNotesChange }: CharacterN
       onChange={handleNotesChange}
       onBlur={handleSaveNotes}
       rows={MIN_ROWS}
-      className="field-input resize-none"
+      className="field-input w-full resize-none"
     />
   )
 }

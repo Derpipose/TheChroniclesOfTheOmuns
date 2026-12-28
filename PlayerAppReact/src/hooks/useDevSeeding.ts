@@ -7,6 +7,7 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5237'
 export function useDevSeeding() {
     const [status, setStatus] = useState<SeedResult>({
         talents: 'idle',
+        skills: 'idle',
         classes: 'idle',
         backgrounds: 'idle',
         races: 'idle',
@@ -54,54 +55,21 @@ export function useDevSeeding() {
     }
 
     const seedTalents = () => runSeed('talents', 'talents')
+    const seedSkills = () => runSeed('skills', 'skills')
     const seedClasses = () => runSeed('classes', 'classes')
     const seedBackgrounds = () => runSeed('backgrounds', 'backgrounds')
 
-    const seedRaces = async () => {
-        setTableStatus('races', 'loading')
-        try {
-        // TODO: Wire in Josh's race endpoints here
-        await fetch(`${BASE_URL}/api/scifi/scifiseeding/races`, {
-            method: 'POST',
-            headers: getAuthHeader(),
-        })
-        setTableStatus('races', 'success')
-        } catch {
-        setTableStatus('races', 'error')
-        }
-    }
+    const seedRaces = () => runSeed('races', 'races')
 
-    const seedSubraces = async () => {
-        setTableStatus('subraces', 'loading')
-        try {
-        // TODO: Wire in Josh's subrace endpoints here
-        await fetch(`${BASE_URL}/api/scifi/scifiseeding/subraces`, {
-            method: 'POST',
-            headers: getAuthHeader(),
-        })
-        setTableStatus('subraces', 'success')
-        } catch {
-        setTableStatus('subraces', 'error')
-        }
-    }
+    const seedSubraces = () => runSeed('subraces', 'subraces')
 
-    const seedWeapons = async () => {
-        setTableStatus('weapons', 'loading')
-        try {
-        await fetch(`${BASE_URL}/api/scifi/scifiseeding/weapons`, {
-            method: 'POST',
-            headers: getAuthHeader(),
-        })
-        setTableStatus('weapons', 'success')
-        } catch {
-        setTableStatus('weapons', 'error')
-        }
-    }
+    const seedWeapons = () => runSeed('weapons', 'weapons')
 
     return {
         status,
         messages,
         seedTalents,
+        seedSkills,
         seedClasses,
         seedBackgrounds,
         seedRaces,

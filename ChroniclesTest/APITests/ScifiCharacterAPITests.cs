@@ -124,7 +124,7 @@ public class ScifiCharacterUpdateEndpointTests {
         };
         var accessor = Substitute.For<IHttpContextAccessor>();
         accessor.HttpContext.Returns(context);
-        return new(db, new PlayerContext(accessor), new ScifiTalentService(db));
+        return new(db, new PlayerContext(accessor), new ScifiTalentService(db), new ScifiCharacterService(db));
     }
 
     [Fact]
