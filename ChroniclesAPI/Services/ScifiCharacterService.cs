@@ -54,5 +54,36 @@ public class ScifiCharacterService(AppDbContext db)
         )).ToList();
     }
 
+    public async Task PickScifiSkillsAsync(List<ScifSkillPick> skillPicks, int characterId)
+    {
+        if (skillPicks == null || skillPicks.Count == 0)
+        {
+            throw new ArgumentException("Skill picks cannot be null or empty.", nameof(skillPicks));
+        }
+
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Skills)
+            .FirstOrDefaultAsync(sc => sc.CharacterId == characterId);
+
+        if (scifiCharacter == null)
+        {
+            throw new NotFoundException($"Scifi character with ID {characterId} not found.");
+        }
+
+        foreach (var pick in skillPicks)
+        {
+            var skill = await db.ScifiSkills.FindAsync(pick.Skill.Id);
+            if (skill == null)
+            {
+                throw new NotFoundException($"Scifi skill with ID {pick.Skill.Id} not found.");
+            }
+
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    public record ScifSkillPick(ScifiSkill Skill, int Points);
+
     public record ScifiPlayableSkill(int Id, string Name, int SkillTotal, int SkillPoints, StatType StatGovernor, SkillType SkillType, SkillKind SkillKind);
 }
