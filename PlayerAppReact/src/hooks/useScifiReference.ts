@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ScifiRace } from '../types/scifiReference'
+import type { ScifiRace } from '../types/scifiTypes/scifiReference'
 import { getScifiBackgrounds, getScifiClasses, getScifiRaces, getScifiSubracesByRace } from '../api/scifiReferenceApi'
 
 export function useScifiRaces() {

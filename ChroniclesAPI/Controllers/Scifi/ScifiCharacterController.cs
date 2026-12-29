@@ -88,7 +88,7 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
         return Ok(scifiCharacter);
     }
 
-    [HttpGet("{id}/skills")]
+    [HttpGet("{id:int}/skills")]
     public async Task<IActionResult> GetSkills(int id) {
         var scifiCharacter = await db.ScifiCharacters
             .FirstOrDefaultAsync(sc => sc.Id == id && sc.Character!.PlayerId == playerContext.PlayerId);
@@ -281,6 +281,43 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
         return Ok(new { message = $"ScifiCharacter {scifiCharacterId} fully healed to {scifiCharacter.Character?.CurrentHealth}." });
     }
 
+    [HttpPut("{id:int}/skills")]
+    public async Task<IActionResult> UpdateSkills(int id, [FromBody] List<SkillPickDto> request) {
+        var scifiCharacter = await db.ScifiCharacters
+            .Include(sc => sc.Character)
+            .Include(sc => sc.Skills)
+            .FirstOrDefaultAsync(sc => sc.Id == id && sc.Character!.PlayerId == playerContext.PlayerId);
+
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {id} was not found." });
+
+        // verify each skill in the request and add it to a list of valid skills to update
+        List<ScifiSkillPick> skillPicks = new List<ScifiSkillPick>();
+        var ids = request.Select(p => p.SkillId).ToList();
+
+        var skillsById = await db.ScifiSkills
+            .Where(s => ids.Contains(s.Id))      // EF turns this into: WHERE "Id" IN (39, 41, 5, ...)
+            .ToDictionaryAsync(s => s.Id);       // key = Id, value = the ScifiSkill row
+
+        foreach (var skillPick in request) {
+            if (!skillsById.TryGetValue(skillPick.SkillId, out var skill))
+                return BadRequest(new { message = $"ScifiSkill {skillPick.SkillId} was not found." });
+
+            skillPicks.Add(new ScifiSkillPick(skill, skillPick.Amount));
+        }
+
+        try {
+            scifiCharacter.SetLevelOneSkills(skillPicks);
+        } catch (InvalidOperationException ex) {
+            return BadRequest(new { message = ex.Message });
+        }
+
+        await db.SaveChangesAsync();
+
+        var skills = await scifiCharacterService.GetAllScifiSkillsForCharacterAsync(scifiCharacter.CharacterId);
+        return Ok(skills);
+    }
+
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateScifiCharacterDto request) {
         var scifiCharacter = await db.ScifiCharacters
@@ -437,4 +474,5 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
     public record ScifiCharacterResponseDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatModifierResponseDto> StatBonuses, int? BackgroundTalentId);
     public record ScifiCharacterSummaryDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId);
     public record UpdateHealthDto(int Amount, DamageType? DamageType);
+    public record SkillPickDto(int SkillId, int Amount);
 }

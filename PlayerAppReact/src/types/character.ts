@@ -1,3 +1,5 @@
+import type { StatType } from './globalTypes'
+
 export type Setting = 'Unregistered' | 'Scifi' | 'Fantasy'
 
 export interface Character {
@@ -46,12 +48,12 @@ export type AnyCharacter =
   { type: 'scifi'; data: ScifiCharacter }
 
 export interface StatPick {
-  stat: string
+  stat: StatType
   amount: number
 }
 
 export interface StatModifier {
-  stat: string
+  stat: StatType | 'Unassigned'
   amount: number
   source: string
 }

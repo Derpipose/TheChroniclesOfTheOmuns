@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getTalentPicksByCharacterId, selectTalentForCharacter, previewScifiTalentPicks } from '../api/scifiTalentApi';
-import type { ScifiTalentPick, ScifiTalentPreview } from '../types/scifiTalent';
+import type { ScifiTalentPick, ScifiTalentPreview } from '../types/scifiTypes/scifiTalent';
 
 export function useTalentPicksByCharacterId(characterId: number, scifiClassId: string | null, scifiBackgroundId: string | null) {
   return useQuery<ScifiTalentPick[]>({

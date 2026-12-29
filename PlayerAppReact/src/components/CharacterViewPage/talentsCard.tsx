@@ -1,4 +1,4 @@
-import type { ScifiTalent } from '../../types/scifiTalent';
+import type { ScifiTalent } from '../../types/scifiTypes/scifiTalent';
 import PanelCard from '../PanelCard';
 import { Star } from 'lucide-react';
 import Expandable from './Expandable';

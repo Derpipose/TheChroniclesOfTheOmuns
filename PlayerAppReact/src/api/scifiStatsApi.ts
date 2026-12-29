@@ -1,5 +1,5 @@
 import { apiFetch } from "../auth/apiFetch"
-import type { ScifiStats } from "../types/scifiStats"
+import type { ScifiStats } from "../types/scifiTypes/scifiStats"
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5237'
 
 export async function getAdjustedScifiStatsByCharacterId(characterId: number): Promise<ScifiStats> {

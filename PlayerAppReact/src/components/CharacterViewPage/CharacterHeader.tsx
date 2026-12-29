@@ -1,5 +1,5 @@
 import type { Character } from '../../types/character'
-import type { ScifiBackground } from '../../types/scifiReference'
+import type { ScifiBackground } from '../../types/scifiTypes/scifiReference'
 import Card from '../Card'
 import StatusPills from './StatusPills'
 

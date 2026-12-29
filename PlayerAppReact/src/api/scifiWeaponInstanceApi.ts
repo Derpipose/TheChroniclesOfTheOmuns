@@ -9,7 +9,7 @@ import type {
   UpdateWeaponModifierStatDto,
   UpdateWeaponAmmoTypeDto,
   UpdateWeaponRangeCategoryDto,
-} from '../types/scifiWeapon'
+} from '../types/scifiTypes/scifiWeapon'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5237'
 
@@ -129,7 +129,7 @@ export async function setDamageFormula(
 
 export async function setDamageType(
   id: number,
-  damageType: import('../types/scifiWeapon').DamageType
+  damageType: import('../types/scifiTypes/scifiWeapon').DamageType
 ): Promise<ScifiWeaponInstance> {
   const res = await apiFetch(`${BASE_URL}/api/scifi/weaponinstance/${id}/damage-type`, {
     method: 'PATCH',
@@ -142,7 +142,7 @@ export async function setDamageType(
 
 export async function setEnergyType(
   id: number,
-  energyType: import('../types/scifiWeapon').EnergyType
+  energyType: import('../types/scifiTypes/scifiWeapon').EnergyType
 ): Promise<ScifiWeaponInstance> {
   const res = await apiFetch(`${BASE_URL}/api/scifi/weaponinstance/${id}/energy-type`, {
     method: 'PATCH',
@@ -155,7 +155,7 @@ export async function setEnergyType(
 
 export async function setModifierStat(
   id: number,
-  stat: import('../types/scifiWeapon').StatType
+  stat: import('../types/globalTypes').StatType
 ): Promise<ScifiWeaponInstance> {
   const res = await apiFetch(`${BASE_URL}/api/scifi/weaponinstance/${id}/modifier-stat`, {
     method: 'PATCH',
@@ -182,7 +182,7 @@ export async function setRateOfFire(
 // Ammo Handling
 export async function setAmmoType(
   id: number,
-  ammoType: import('../types/scifiWeapon').ScifiAmmoType
+  ammoType: import('../types/scifiTypes/scifiWeapon').ScifiAmmoType
 ): Promise<ScifiWeaponInstance> {
   const res = await apiFetch(`${BASE_URL}/api/scifi/weaponinstance/${id}/ammo-type`, {
     method: 'PATCH',
@@ -261,7 +261,7 @@ export async function setCriticalFailRange(
 
 export async function setRangeCategory(
   id: number,
-  range: import('../types/scifiWeapon').WeaponRange
+  range: import('../types/scifiTypes/scifiWeapon').WeaponRange
 ): Promise<ScifiWeaponInstance> {
   const res = await apiFetch(`${BASE_URL}/api/scifi/weaponinstance/${id}/range-category`, {
     method: 'PATCH',

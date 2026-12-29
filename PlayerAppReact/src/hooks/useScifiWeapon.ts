@@ -11,7 +11,7 @@ import type {
   ScifiWeapon,
   CreateScifiWeaponDto,
   UpdateScifiWeaponDto,
-} from '../types/scifiWeapon'
+} from '../types/scifiTypes/scifiWeapon'
 
 export function useScifiWeapons() {
   return useQuery<ScifiWeapon[]>({

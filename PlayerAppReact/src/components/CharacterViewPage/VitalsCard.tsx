@@ -1,4 +1,4 @@
-import type { AdjustedStats } from '../../types/scifiCharacterWithStats'
+import type { AdjustedStats } from '../../types/scifiTypes/scifiCharacterWithStats'
 import PanelCard from '../PanelCard'
 import { Heart } from 'lucide-react'
 import StatTile from './StatTile'

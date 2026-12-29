@@ -1,5 +1,5 @@
 import { apiFetch } from '../auth/apiFetch'
-import type { ScifiWeapon, CreateScifiWeaponDto, UpdateScifiWeaponDto } from '../types/scifiWeapon'
+import type { ScifiWeapon, CreateScifiWeaponDto, UpdateScifiWeaponDto } from '../types/scifiTypes/scifiWeapon'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5237'
 

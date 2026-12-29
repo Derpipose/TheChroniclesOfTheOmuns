@@ -1,5 +1,5 @@
 import { apiFetch } from '../auth/apiFetch'
-import type { ScifiRace, ScifiSubrace, ScifiClass, ScifiBackground } from '../types/scifiReference'
+import type { ScifiRace, ScifiSubrace, ScifiClass, ScifiBackground } from '../types/scifiTypes/scifiReference'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5237'
 

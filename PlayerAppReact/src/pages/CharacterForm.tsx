@@ -4,7 +4,7 @@ import { useScifiRaces, useScifiSubracesByRace, useScifiClasses, useScifiBackgro
 import { createCharacter, updateCharacter } from '../api/characterApi'
 import { createScifiCharacter, updateScifiCharacter } from '../api/scifiCharacterApi'
 import { bulkUpdateCharacterStats } from '../api/characterStatsApi'
-import type { ScifiSubrace } from '../types/scifiReference'
+import type { ScifiSubrace } from '../types/scifiTypes/scifiReference'
 import type {StatPick} from '../types/character'
 import { useCharacter, useScifiCharacterByCharacterId } from '../hooks/useCharacters'
 import { useCharacterStats } from '../hooks/useCharacterStats'
@@ -475,10 +475,7 @@ export default function CharacterFormPage({ mode }: { mode: 'add' | 'edit' }) {
                             <div className="flex gap-4">
 
                                 {/* Left: the talent list */}
-                                <div
-                                    className="flex flex-col gap-4 flex-1"
-                                    onMouseLeave={() => setInfoTalentId(null)}
-                                >
+                                <div className="flex flex-col gap-4 flex-1">
                                     {talentPool?.map((talent) => (
                                         <label
                                             key={talent.id}
@@ -501,13 +498,20 @@ export default function CharacterFormPage({ mode }: { mode: 'add' | 'edit' }) {
                                 </div>
 
                                 {/* Right: the info box */}
-                                {infoTalent && (
-                                    <aside className="flex-1 rounded-lg border-l-2 border-accent bg-[var(--color-background-30)] p-3">
-                                        <h3>{infoTalent.name}</h3>
-                                        <p>{infoTalent.description}</p>
-                                        <p>{infoTalent.ability}</p>
-                                    </aside>
-                                )}
+                                {/* Every talent is stacked in one grid cell, so the box is always
+                                    as tall as the longest one and hovering never resizes the card. */}
+                                <aside className="grid flex-1 rounded-lg border-l-2 border-accent bg-[var(--color-background-30)] p-3">
+                                    {talentPool?.map((talent) => (
+                                        <div
+                                            key={talent.id}
+                                            className={`[grid-area:1/1] ${talent.id === infoTalent?.id ? '' : 'invisible'}`}
+                                        >
+                                            <h3>{talent.name}</h3>
+                                            <p>{talent.description}</p>
+                                            <p>{talent.ability}</p>
+                                        </div>
+                                    ))}
+                                </aside>
                             </div>
                         )}
                     </PanelCard>

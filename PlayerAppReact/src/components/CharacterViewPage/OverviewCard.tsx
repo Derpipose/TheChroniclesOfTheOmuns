@@ -1,5 +1,5 @@
 import type { Character } from '../../types/character'
-import type { AdjustedStats } from '../../types/scifiCharacterWithStats'
+import type { AdjustedStats } from '../../types/scifiTypes/scifiCharacterWithStats'
 import Card from '../Card'
 import Pill from '../Pill'
 import StatusPills from './StatusPills'

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import Card from '../Card'
 import { useScifiWeapons, useUpdateScifiWeapon } from '../../hooks/useScifiWeapon'
+import { StatType } from '../../types/globalTypes'
 import {
-  StatType,
   DamageType,
   EnergyType,
   ScifiAmmoType,
   WeaponRange,
   type ScifiWeapon,
-} from '../../types/scifiWeapon'
+} from '../../types/scifiTypes/scifiWeapon'
 import EnumSelect from './EnumSelect'
 import Field from './Field'
 

@@ -1,4 +1,4 @@
-import type { ScifiBackground, ScifiClass, ScifiRace, ScifiSubrace } from '../../types/scifiReference'
+import type { ScifiBackground, ScifiClass, ScifiRace, ScifiSubrace } from '../../types/scifiTypes/scifiReference'
 import PanelCard from '../PanelCard'
 import { BookOpen, Dna, Swords } from 'lucide-react'
 import Expandable from './Expandable'

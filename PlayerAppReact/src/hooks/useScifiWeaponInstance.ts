@@ -28,10 +28,10 @@ import type {
   CreateScifiWeaponInstanceDto,
   DamageType,
   EnergyType,
-  StatType,
   ScifiAmmoType,
   WeaponRange,
-} from '../types/scifiWeapon'
+} from '../types/scifiTypes/scifiWeapon'
+import type { StatType } from '../types/globalTypes'
 
 export function useScifiWeaponInstance(id: number) {
   return useQuery<ScifiWeaponInstance>({
