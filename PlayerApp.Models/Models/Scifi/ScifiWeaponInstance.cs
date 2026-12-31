@@ -40,6 +40,7 @@ public class ScifiWeaponInstance {
     public int? CriticalFailRange { get; private set; } = 1;
 
     public WeaponRange RangeCategory { get; private set; } = WeaponRange.None;
+    public WeaponCategory? Category { get; private set; } = null;
 
 
     // Constructor: takes already-prepared data (no blueprint dependency)
@@ -65,6 +66,7 @@ public class ScifiWeaponInstance {
         Name = blueprint.Name;
         CurrentAmmo = blueprint.AmmoCapacity;
         ModifierStat = blueprint.ModifierStat;
+        Category = blueprint.Category;
 
 
 

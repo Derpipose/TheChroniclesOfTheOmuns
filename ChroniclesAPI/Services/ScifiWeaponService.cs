@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ChroniclesAPI.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using PlayerApp.Models.Database;
@@ -24,7 +25,8 @@ public class ScifiWeaponService(AppDbContext db) {
             request.CriticalMultiplier,
             request.ReloadTimeInActions,
             request.RangeCategory,
-            request.CriticalFailRange
+            request.CriticalFailRange,
+            request.Category
         );
 
         db.ScifiWeapons.Add(weapon);
@@ -49,6 +51,8 @@ public class ScifiWeaponService(AppDbContext db) {
         weapon.SetReloadTime(request.ReloadTimeInActions);
         weapon.SetRangeCategory(request.RangeCategory);
         weapon.SetCriticalFailRange(request.CriticalFailRange);
+        if (request.Category != null)
+            weapon.SetCategory(request.Category);
 
         await db.SaveChangesAsync();
 
@@ -89,6 +93,8 @@ public class UpdateScifiWeaponDto {
     public int ReloadTimeInActions { get; set; }
     public WeaponRange RangeCategory { get; set; }
     public int? CriticalFailRange { get; set; }
+    [Required]
+    public WeaponCategory? Category { get; set; }
 }
 
 public class CreateScifiWeaponDto {
@@ -104,5 +110,8 @@ public class CreateScifiWeaponDto {
     public int ReloadTimeInActions { get; set; } = 1;
     public WeaponRange RangeCategory { get; set; }
     public int CriticalFailRange { get; set; }
+
+    [Required]
+    public WeaponCategory? Category { get; set; }
 
 }

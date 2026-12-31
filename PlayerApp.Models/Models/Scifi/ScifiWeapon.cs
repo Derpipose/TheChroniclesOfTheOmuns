@@ -26,6 +26,7 @@ public class ScifiWeapon {
     public int? CriticalFailRange { get; private set; } = 1; //Same thing as crit range, but for critical fails. We always go to 1, So we really just need the highest number in the range.
 
     public WeaponRange RangeCategory { get; private set; } = WeaponRange.None; // "Short", "Medium", "Long" - optional, can be null if not applicable
+    public WeaponCategory? Category { get; private set; } = null;
 
 
     public ScifiWeapon(
@@ -40,7 +41,7 @@ public class ScifiWeapon {
                         int criticalMultiplier,
                         int reloadTimeInActions = 1,
                         WeaponRange rangeCategory = WeaponRange.None,
-                        int criticalFailRange = 0) {
+                        int criticalFailRange = 0, WeaponCategory? category = null) {
         Name = name;
         DamageFormula = damageFormula;
         DamageType = damageType;
@@ -53,6 +54,8 @@ public class ScifiWeapon {
         RangeCategory = rangeCategory;
         CriticalFailRange = criticalFailRange;
         AmmoType = ammoType;
+        Category = category;
+
     }
 
     protected ScifiWeapon() { }
@@ -70,6 +73,8 @@ public class ScifiWeapon {
     public void SetCriticalMultiplier(int multiplier) => CriticalMultiplier = multiplier;
     public void SetRangeCategory(WeaponRange range) => RangeCategory = range;
     public void SetCriticalFailRange(int? range) => CriticalFailRange = range;
+
+    public void SetCategory(WeaponCategory? category) => Category = category;
 
 
     [Conditional("DEBUG")]

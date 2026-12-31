@@ -232,6 +232,74 @@ public class ScifiWeaponServiceTests {
         await Assert.ThrowsAsync<NotFoundException>(() => weaponService.DeleteScifiWeaponAsync(999));
     }
 
+
+    [Fact]
+    public async Task CreateScifiWeaponasRifleSavesAsRifle() {
+        await using var db = TestDb.Create();
+        var weaponService = CreateWeaponService(db);
+
+        var weapon = await weaponService.CreateScifiWeaponAsync(new CreateScifiWeaponDto {
+            Name = "Plasma Rifle",
+            DamageFormula = "3d6+2",
+            AmmoType = ScifiAmmoType.Generic,
+            DamageType = DamageType.Energy,
+            EnergyType = EnergyType.Blaze,
+            RateOfFire = "Semi-Auto",
+            AmmoCapacity = 30,
+            CriticalRange = 19,
+            CriticalMultiplier = 3,
+            ReloadTimeInActions = 1,
+            RangeCategory = WeaponRange.Long,
+            CriticalFailRange = 1,
+            Category = WeaponCategory.Rifle
+        });
+
+        Assert.Equal(WeaponCategory.Rifle, weapon.Category);
+    }
+
+    [Fact]
+    public async Task UpdateScifiWeaponAsync_SavesCarbineCategory_WhenUpdatedFromRifle() {
+        await using var db = TestDb.Create();
+        var weaponService = CreateWeaponService(db);
+
+        var weapon = await weaponService.CreateScifiWeaponAsync(new CreateScifiWeaponDto {
+            Name = "Plasma Rifle",
+            DamageFormula = "3d6+2",
+            AmmoType = ScifiAmmoType.Generic,
+            DamageType = DamageType.Energy,
+            EnergyType = EnergyType.Blaze,
+            RateOfFire = "Semi-Auto",
+            AmmoCapacity = 30,
+            CriticalRange = 19,
+            CriticalMultiplier = 3,
+            ReloadTimeInActions = 1,
+            RangeCategory = WeaponRange.Long,
+            CriticalFailRange = 1,
+            Category = WeaponCategory.Rifle
+        });
+
+        await weaponService.UpdateScifiWeaponAsync(weapon.Id, new UpdateScifiWeaponDto {
+            Name = "Plasma Rifle",
+            DamageFormula = "3d6+2",
+            AmmoType = ScifiAmmoType.Generic,
+            DamageType = DamageType.Energy,
+            EnergyType = EnergyType.Blaze,
+            RateOfFire = "Semi-Auto",
+            AmmoCapacity = 30,
+            CriticalRange = 19,
+            CriticalMultiplier = 3,
+            ReloadTimeInActions = 1,
+            RangeCategory = WeaponRange.Long,
+            CriticalFailRange = 1,
+            Category = WeaponCategory.Carbine
+        });
+
+        var savedWeapon = await db.ScifiWeapons.FindAsync(weapon.Id);
+
+        Assert.NotNull(savedWeapon);
+        Assert.Equal(WeaponCategory.Carbine, savedWeapon.Category);
+    }
+
     private static ScifiWeaponService CreateWeaponService(AppDbContext db) =>
         new(db);
 }

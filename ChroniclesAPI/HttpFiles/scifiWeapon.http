@@ -1,11 +1,11 @@
-@baseUrl = http://localhost:5237
+@baseUrl = http://localhost:5400
 @token = 
-@weaponId = 1
 
 # Enums: damageType 0 Melee, 1 Kinetic, 2 Energy
 #        energyType 0 Physical, 1 Blaze, 2 Volt, 3 Null, 4 Cryo
 #        rangeCategory 0 None, 1 Melee, 2 Short, 3 Medium, 4 Long
 #        ammoType 0 None, 1 LesserGeneric, 2 Generic, 3 GreaterGeneric ... (see ScifiAmmoType)
+#        category 1 Pistol, 2 HandCannon, 3 Carbine, 4 Rifle, 5 Sniper, 6 Shotgun, 7 Antique, 8 Heavy, 9 Melee
 
 ### Get all weapon blueprints
 GET {{baseUrl}}/api/scifi/weapon
@@ -36,7 +36,8 @@ Content-Type: application/json
     "criticalMultiplier": 2,
     "reloadTimeInActions": 1,
     "rangeCategory": 3,
-    "criticalFailRange": 1
+    "criticalFailRange": 1,
+    "category": 4
 }
 
 ###
@@ -54,7 +55,8 @@ Content-Type: application/json
     "energyType": 0,
     "rateOfFire": "1",
     "ammoCapacity": 0,
-    "rangeCategory": 1
+    "rangeCategory": 1,
+    "category": 9
 }
 
 ###
@@ -76,7 +78,9 @@ Content-Type: application/json
     "criticalMultiplier": 3,
     "reloadTimeInActions": 1,
     "rangeCategory": 3,
-    "criticalFailRange": 2
+    "criticalFailRange": 2,
+    "category": 4
+
 }
 
 ###
