@@ -392,6 +392,91 @@ public class ScifiWeaponInstanceServiceTests {
         Assert.Equal(17, result.CriticalRange);
     }
 
+    [Fact]
+    public async Task CreateScifiWeaponInstanceAsync_CopiesRifleCategoryFromBlueprint() {
+        await using var db = TestDb.Create();
+        var weaponService = CreateWeaponService(db);
+        var instanceService = CreateInstanceService(db);
+
+        var weapon = await weaponService.CreateScifiWeaponAsync(CreatePlasmaRifleDto());
+        var blueprint = await weaponService.CreateScifiWeaponAsync(new CreateScifiWeaponDto {
+            Name = "Rifle Blueprint",
+            DamageFormula = "3d6+2",
+            AmmoType = ScifiAmmoType.Generic,
+            DamageType = DamageType.Energy,
+            EnergyType = EnergyType.Blaze,
+            RateOfFire = "Semi-Auto",
+            AmmoCapacity = 30,
+            CriticalRange = 19,
+            CriticalMultiplier = 3,
+            ReloadTimeInActions = 1,
+            RangeCategory = WeaponRange.Long,
+            CriticalFailRange = 1,
+            Category = WeaponCategory.Rifle
+        });
+        var scifiCharacter = await CreateScifiCharacterAsync(db, 1, "TestCharacter");
+
+        var instance = await instanceService.CreateScifiWeaponInstanceAsync(new CreateScifiWeaponInstanceDto {
+            ScifiWeaponId = weapon.Id,
+            ScifiCharacterId = scifiCharacter.Id,
+            ScifiWeaponBlueprintId = blueprint.Id
+        });
+
+        Assert.Equal(WeaponCategory.Rifle, instance.Category);
+    }
+
+    [Fact]
+    public async Task ChangingBlueprintCategoryAsync_DoesNotChangeInstanceCategory() {
+        await using var db = TestDb.Create();
+        var weaponService = CreateWeaponService(db);
+        var instanceService = CreateInstanceService(db);
+
+        var weapon = await weaponService.CreateScifiWeaponAsync(CreatePlasmaRifleDto());
+        var blueprint = await weaponService.CreateScifiWeaponAsync(new CreateScifiWeaponDto {
+            Name = "Rifle Blueprint",
+            DamageFormula = "3d6+2",
+            AmmoType = ScifiAmmoType.Generic,
+            DamageType = DamageType.Energy,
+            EnergyType = EnergyType.Blaze,
+            RateOfFire = "Semi-Auto",
+            AmmoCapacity = 30,
+            CriticalRange = 19,
+            CriticalMultiplier = 3,
+            ReloadTimeInActions = 1,
+            RangeCategory = WeaponRange.Long,
+            CriticalFailRange = 1,
+            Category = WeaponCategory.Rifle
+        });
+        var scifiCharacter = await CreateScifiCharacterAsync(db, 1, "TestCharacter");
+
+        var instance = await instanceService.CreateScifiWeaponInstanceAsync(new CreateScifiWeaponInstanceDto {
+            ScifiWeaponId = weapon.Id,
+            ScifiCharacterId = scifiCharacter.Id,
+            ScifiWeaponBlueprintId = blueprint.Id
+        });
+
+        await weaponService.UpdateScifiWeaponAsync(blueprint.Id, new UpdateScifiWeaponDto {
+            Name = blueprint.Name,
+            DamageFormula = blueprint.DamageFormula,
+            AmmoType = blueprint.AmmoType,
+            DamageType = blueprint.DamageType,
+            EnergyType = blueprint.EnergyType,
+            RateOfFire = blueprint.RateOfFire,
+            AmmoCapacity = blueprint.AmmoCapacity,
+            CriticalRange = blueprint.CriticalRange,
+            CriticalMultiplier = blueprint.CriticalMultiplier,
+            ReloadTimeInActions = blueprint.ReloadTimeInActions,
+            RangeCategory = blueprint.RangeCategory,
+            CriticalFailRange = blueprint.CriticalFailRange,
+            Category = WeaponCategory.Carbine
+        });
+
+        var savedInstance = await instanceService.GetScifiWeaponInstanceAsync(instance.Id);
+
+        Assert.Equal(WeaponCategory.Carbine, (await weaponService.GetScifiWeaponAsync(blueprint.Id)).Category);
+        Assert.Equal(WeaponCategory.Rifle, savedInstance.Category);
+    }
+
     // Helper methods
     private static async Task<ScifiCharacter> CreateScifiCharacterAsync(AppDbContext db, int characterId, string name) {
         var character = new Character(characterId, name);

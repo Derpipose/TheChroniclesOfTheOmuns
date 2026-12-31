@@ -66,6 +66,7 @@ public class ScifiWeaponInstance {
         Name = blueprint.Name;
         CurrentAmmo = blueprint.AmmoCapacity;
         ModifierStat = blueprint.ModifierStat;
+        Category = blueprint.Category;
 
 
 

@@ -8,5 +8,6 @@ public enum WeaponCategory {
     Sniper = 5,
     Shotgun = 6,
     Antique = 7,
-    Heavy = 8
+    Heavy = 8,
+    Melee = 9
 }
