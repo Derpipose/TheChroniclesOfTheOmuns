@@ -51,7 +51,8 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 sc.Talents
                     .Where(t => t.SourceType == TalentSource.Background)
                     .Select(t => (int?)t.ScifiTalentId)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                sc.Ralli
             )).FirstOrDefaultAsync();
 
         if (scifiCharacter is null)
@@ -79,7 +80,8 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 sc.Talents
                     .Where(t => t.SourceType == TalentSource.Background)
                     .Select(t => (int?)t.ScifiTalentId)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                sc.Ralli
                 )).FirstOrDefaultAsync();
 
         if (scifiCharacter is null)
@@ -240,7 +242,8 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 .ToList(),
             scifiCharacter.Talents
                 .FirstOrDefault(t => t.SourceType == TalentSource.Background)
-                ?.ScifiTalentId
+                ?.ScifiTalentId,
+            scifiCharacter.Ralli
             ));
     }
 
@@ -281,6 +284,35 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
         return Ok(new { message = $"ScifiCharacter {scifiCharacterId} fully healed to {scifiCharacter.Character?.CurrentHealth}." });
     }
 
+    [HttpPost("{id:int}/ralli/adjust")]
+    public async Task<IActionResult> AdjustRalli(int id, [FromBody] RalliAmountDto amount) {
+        var scifiCharacter = await db.ScifiCharacters
+            .FirstOrDefaultAsync(sc => sc.Id == id && sc.Character!.PlayerId == playerContext.PlayerId);
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {id} was not found." });
+            try {
+                scifiCharacter.UpdateRalli(amount.Amount);
+            } catch {
+                return BadRequest(new { message = "Invalid Ralli amount, must be non-negative." });
+            }
+        await db.SaveChangesAsync();
+        return Ok(scifiCharacter.Ralli);
+    }
+
+    [HttpPut("{id:int}/ralli")]
+    public async Task<IActionResult> SetRalli(int id, [FromBody] RalliAmountDto amount) {
+        var scifiCharacter = await db.ScifiCharacters
+            .FirstOrDefaultAsync(sc => sc.Id == id && sc.Character!.PlayerId == playerContext.PlayerId);
+        if (scifiCharacter is null)
+            return NotFound(new { message = $"ScifiCharacter {id} was not found." });
+            try {
+                scifiCharacter.SetRalli(amount.Amount);
+            } catch {
+                return BadRequest(new { message = "Invalid Ralli amount, must be non-negative." });
+            }
+        await db.SaveChangesAsync();
+        return Ok(scifiCharacter.Ralli);
+    }
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateScifiCharacterDto request) {
         var scifiCharacter = await db.ScifiCharacters
@@ -412,7 +444,8 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
                 .ToList(),
             scifiCharacter.Talents
                 .FirstOrDefault(t => t.SourceType == TalentSource.Background)
-                ?.ScifiTalentId
+                ?.ScifiTalentId,
+            scifiCharacter.Ralli
             ));
     }
 
@@ -434,7 +467,8 @@ public class ScifiCharacterController(AppDbContext db, PlayerContext playerConte
     public record StatModifierResponseDto(ModifierType Stat, int Amount, ModifierSource Source);
     public record CreateScifiCharacterDto(int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatPickDto>? StatPicks = null, int? BackgroundTalentId = null);
     public record UpdateScifiCharacterDto(int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatPickDto>? StatPicks = null, int? BackgroundTalentId = null);
-    public record ScifiCharacterResponseDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatModifierResponseDto> StatBonuses, int? BackgroundTalentId);
+    public record ScifiCharacterResponseDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId, List<StatModifierResponseDto> StatBonuses, int? BackgroundTalentId, int Ralli = 0);
     public record ScifiCharacterSummaryDto(int Id, int CharacterId, int? ScifiRaceId, int? ScifiSubraceId, int? ScifiClassId, int? ScifiBackgroundId);
     public record UpdateHealthDto(int Amount, DamageType? DamageType);
+    public record RalliAmountDto(int Amount);
 }

@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:5400
+@token = 
+@scifiCharacterId = 1
+@missingScifiCharacterId = 999999
+@otherPlayersScifiCharacterId = 3
+
+### Reset Ralli to 0 before the adjustment sequence
+PUT {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 0
+}
+
+### Adjust +50 from 0; expect 200 with balance 50
+POST {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 50
+}
+
+### Adjust -20; expect 200 with balance 30
+POST {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": -20
+}
+
+### Adjust -31 from 30; expect 400
+POST {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": -31
+}
+
+### Verify rejected adjustment left the balance at 30; expect 200 with balance 30
+POST {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 0
+}
+
+### Set Ralli to 20; expect 200 with balance 20
+PUT {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 20
+}
+
+### Set Ralli to -1; expect 400
+PUT {{baseUrl}}/api/scifi/scificharacter/{{scifiCharacterId}}/ralli
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": -1
+}
+
+### Adjust on a missing character; expect 404
+POST {{baseUrl}}/api/scifi/scificharacter/{{missingScifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 1
+}
+
+### Set on a missing character; expect 404
+PUT {{baseUrl}}/api/scifi/scificharacter/{{missingScifiCharacterId}}/ralli
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 1
+}
+
+### Adjust another player's character; expect 404 (ownership-filtered lookup)
+POST {{baseUrl}}/api/scifi/scificharacter/{{otherPlayersScifiCharacterId}}/ralli/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+	"amount": 1
+}
