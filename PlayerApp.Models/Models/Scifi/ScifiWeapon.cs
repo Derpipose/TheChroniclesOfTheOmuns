@@ -26,6 +26,7 @@ public class ScifiWeapon {
     public int? CriticalFailRange { get; private set; } = 1; //Same thing as crit range, but for critical fails. We always go to 1, So we really just need the highest number in the range.
 
     public WeaponRange RangeCategory { get; private set; } = WeaponRange.None; // "Short", "Medium", "Long" - optional, can be null if not applicable
+    public WeaponCategory? Category { get; private set; } = null;
 
 
     public ScifiWeapon(

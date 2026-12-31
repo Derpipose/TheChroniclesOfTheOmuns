@@ -488,6 +488,9 @@ namespace PlayerApp.Models.Migrations
                     b.Property<int>("AmmoType")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("Category")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("CriticalFailRange")
                         .HasColumnType("integer");
 
@@ -545,6 +548,9 @@ namespace PlayerApp.Models.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("AmmoType")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Category")
                         .HasColumnType("integer");
 
                     b.Property<int?>("CriticalFailRange")
