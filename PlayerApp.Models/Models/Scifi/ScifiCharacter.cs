@@ -14,6 +14,7 @@ public class ScifiCharacter {
     public int? ScifiSubraceId { get; private set; }
     public int? ScifiClassId { get; private set; }
     public int? ScifiBackgroundId { get; private set; }
+    public int Ralli { get; private set; } = 0;
 
 
 
@@ -216,7 +217,7 @@ public class ScifiCharacter {
 
         if (spentGen > availableGen)
             throw new InvalidOperationException("Spent general skill points exceed available general skill points.");
-        
+
         _skills.RemoveAll(s => s.SourceType == SkillSource.Creation);
 
         foreach (var pick in skillPicks) {
@@ -229,7 +230,7 @@ public class ScifiCharacter {
         if (Character is null)
             throw new InvalidOperationException(
                 "ScifiCharacter must have an associated Character before skills can be added.");
-        
+
         if (Character.IsActive && sourceType != SkillSource.LevelUp)
             throw new InvalidOperationException(
                 "Cannot add these skills for an active character.");
@@ -278,7 +279,7 @@ public class ScifiCharacter {
 
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
-        
+
         // if (Character.IsActive == false)
         //     throw new InvalidOperationException("Cannot update health for an inactive character.");
 
@@ -300,10 +301,10 @@ public class ScifiCharacter {
 
         if (Character is null)
             throw new InvalidOperationException("ScifiCharacter must have an associated Character before health can be updated.");
-        
+
         // if (Character.IsActive == false)
         //     throw new InvalidOperationException("Cannot update health for an inactive character.");
-        
+
         int maxHealth = GetMaxHealth();
         Character.SetCurrentHealth(maxHealth);
     }
@@ -389,6 +390,16 @@ public class ScifiCharacter {
                 "Cannot remove talents for an active character.");
 
         _talents.RemoveAll(t => t.ScifiTalentId == talentId);
+    }
+
+    public void UpdateRalli(int amount) {
+        if (Ralli + amount < 0) throw new InvalidOperationException("Purchase Rejected, Ralli cannot go below 0.");
+        Ralli += amount;
+    }
+
+    public void SetRalli(int amount) {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        Ralli = amount;
     }
 
 

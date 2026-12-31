@@ -697,7 +697,6 @@ public class ScifiCharacterTests {
         Character character = new(1, "TestCharacter");
         character.SetBaseHealth(50);
         character.SetCurrentHealth(1);
-        character.SetActive();
         character.SimulatePersist(1);
 
         ScifiCharacter scifiCharacter = new(character.Id);
@@ -707,6 +706,9 @@ public class ScifiCharacterTests {
         scifiCharacter.FullHeal();
         Assert.Equal(50, character.CurrentHealth);
     }
+
+
+
 
 
 

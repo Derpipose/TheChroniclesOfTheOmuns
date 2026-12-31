@@ -239,6 +239,9 @@ namespace PlayerApp.Models.Migrations
                     b.Property<int>("CharacterId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Ralli")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("ScifiBackgroundId")
                         .HasColumnType("integer");
 
