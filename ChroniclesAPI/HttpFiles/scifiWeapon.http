@@ -1,6 +1,5 @@
 @baseUrl = http://localhost:5400
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZW1haWwiOiJqYWxhcGVub2pvc2hAZ21haWwuY29tIiwianRpIjoiYmY4ZjU2NjktZTVlMy00NzNhLWJkMTMtNWI2YmMzODJjNjEyIiwiZXhwIjoxNzk4ODM2NjQ1LCJpc3MiOiJDaHJvbmljbGVzT2ZUaGVPbXVucyIsImF1ZCI6IkNocm9uaWNsZXNPZlRoZU9tdW5zVXNlcnMifQ.UVDHNgG08fjdDF0QJZRqwZwuhZFTSnlyPJFGmvl3UfQ
-@weaponId = 1
+@token = 
 
 # Enums: damageType 0 Melee, 1 Kinetic, 2 Energy
 #        energyType 0 Physical, 1 Blaze, 2 Volt, 3 Null, 4 Cryo
