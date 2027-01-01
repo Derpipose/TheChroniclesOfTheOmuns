@@ -111,7 +111,8 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "backgroundTalentId": 1
+
+   "backgroundTalentId": 1
 }
 
 ###
